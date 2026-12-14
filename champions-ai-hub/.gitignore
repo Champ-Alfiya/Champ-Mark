@@ -1,0 +1,11 @@
+# accounts, sessions, keys, requests, audit, model snapshots: never commit
+data/
+cache/
+*.log
+__pycache__/
+*.bak-*
+.DS_Store
+.env
+.env.*
+*.key
+*_key

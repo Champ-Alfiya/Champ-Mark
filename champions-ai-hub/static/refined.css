@@ -1,0 +1,133 @@
+/* ======================================================================
+   Refined dark theme (sign-in + Overview).
+   Reference: Apple-style product pages (calm black, big type, generous space,
+   soft motion). Our own identity: Champions orange is the only accent.
+   Loaded after app.css; remove the <link> to go back to the previous look.
+   ====================================================================== */
+:root {
+  --r-bg: #000;
+  --r-surface: #111113;
+  --r-surface-2: #1c1c1e;
+  --r-line: rgba(255, 255, 255, .08);
+  --r-ink: #f5f5f7;
+  --r-ink-2: #a1a1a6;
+  --r-ink-3: #6e6e73;
+  --r-accent: #ff7a2f;
+  --r-accent-2: #ff9f5a;
+  --r-radius: 22px;
+  --r-ease: cubic-bezier(.22, .61, .36, 1);
+  --r-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------------------------------------------------------------- global frame (header shared by every page) */
+html, body { background: var(--r-bg) !important; }
+body { color: var(--r-ink); font-family: var(--r-font) !important; -webkit-font-smoothing: antialiased; letter-spacing: -.003em; }
+.top { background: rgba(10, 10, 12, .72) !important; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--r-line) !important; box-shadow: none !important; }
+.tabs a { font-weight: 500 !important; color: var(--r-ink-2) !important; font-size: 14px !important; border-radius: 980px !important; transition: color .25s var(--r-ease), background .25s var(--r-ease); }
+.tabs a:hover { color: var(--r-ink) !important; background: transparent !important; }
+.tabs a.on { color: var(--r-ink) !important; background: rgba(255, 255, 255, .1) !important; }
+
+/* ---------------------------------------------------------------- Overview */
+#tab-overview { background: var(--r-bg); }
+#tab-overview .hero { background: var(--r-bg) !important; }
+#tab-overview .hero-grid, #tab-overview .mk-lb, #market .mk-grain { display: none !important; }
+
+/* headline numbers: big, quiet, orange gradient figures */
+#hero-kpis.hb-stats { border: 0 !important; gap: 12px; margin: 8px 0 4px; }
+#hero-kpis .hb-stat { border: 0 !important; padding: 26px 22px 22px !important; border-radius: var(--r-radius); background: var(--r-surface); }
+#hero-kpis .hb-stat b { font-size: clamp(2rem, 3.4vw, 3.1rem) !important; font-weight: 600 !important; letter-spacing: -.035em; line-height: 1;
+  background: linear-gradient(180deg, #fff 30%, #b9b9be); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+#hero-kpis .hb-stat:last-child b { background: linear-gradient(135deg, var(--r-accent-2), var(--r-accent)); -webkit-background-clip: text; background-clip: text; }
+#hero-kpis .hb-stat span { margin-top: 8px; font-size: 13px !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--r-ink-2) !important; }
+
+/* sections: soft rounded surfaces, no hard borders or glows */
+#tab-overview .card, #tab-overview .tb, #tab-overview .vis, #tab-overview #quant-card, #tab-overview .spend-tile, #tab-overview #bench-requests {
+  background: var(--r-surface) !important; border: 0 !important; border-radius: 28px !important; box-shadow: none !important; }
+#tab-overview .board { background: transparent !important; }
+#tab-overview h2, #tab-overview .board-title, #mk-title, #vis-title, #lbx-title { font-weight: 600 !important; letter-spacing: -.028em !important; color: var(--r-ink) !important; }
+#mk-title, #vis-title, #lbx-title { font-size: clamp(2rem, 3.2vw, 3rem) !important; line-height: 1.05 !important; }
+#tab-overview .tb-eyebrow, #tab-overview .eyebrow-dark, #tab-overview .kicker, #tab-overview .vq-k { font-family: var(--r-font) !important; letter-spacing: .02em !important;
+  text-transform: none !important; font-size: 14px !important; font-weight: 600 !important; color: var(--r-accent) !important; }
+#tab-overview .muted, #tab-overview .small.muted, #tab-overview .tb-note { color: var(--r-ink-2) !important; }
+
+/* market: calmer table, tabular numbers */
+#market .tb-port { border: 0 !important; gap: 10px; background: transparent !important; }
+#market .tb-kpi { background: var(--r-surface-2) !important; border: 0 !important; border-radius: 18px !important; }
+#market .tb-kpi b { font-family: var(--r-font) !important; font-weight: 600 !important; letter-spacing: -.02em; }
+#market .tb-book, #market .tb-side { background: var(--r-surface-2) !important; border: 0 !important; border-radius: 20px !important; }
+#market .tb-table th { font-family: var(--r-font) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--r-ink-3) !important; font-weight: 500 !important; }
+#market .tb-table td { border-color: var(--r-line) !important; }
+#market .tb-tabs button, #market .tb-tab { font-family: var(--r-font) !important; border-radius: 980px !important; letter-spacing: 0 !important; }
+#mk-race.wrace { background: var(--r-surface-2) !important; border: 0 !important; border-radius: 22px !important; }
+
+/* tiles: lift gently, no neon */
+#tab-overview .uc, #tab-overview .vq, #tab-overview .lbx-cat, #tab-overview .tq-tile { background: var(--r-surface-2) !important; border: 0 !important; border-radius: 22px !important; box-shadow: none !important;
+  transition: transform .5s var(--r-ease), background .5s var(--r-ease) !important; }
+#tab-overview .uc:hover, #tab-overview .vq:hover { transform: translateY(-4px) scale(1.01); background: #232326 !important; box-shadow: none !important; translate: none !important; }
+#tab-overview .uc-art { display: none !important; }
+#tab-overview .btn, #tab-overview .pill-btn, #tab-overview .bb-tool, #tab-overview .lbx-seg button { border-radius: 980px !important; font-family: var(--r-font) !important; }
+#tab-overview .btn-primary, #tab-overview .tb-btn.sell { background: var(--r-accent) !important; border-color: var(--r-accent) !important; color: #fff !important; }
+
+/* floating section bar: Apple-style frosted pill */
+.chapters.stuck { background: rgba(28, 28, 30, .72) !important; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border: 1px solid var(--r-line) !important; }
+.chapters a { font-family: var(--r-font) !important; font-weight: 500 !important; }
+.chapters a.on { background: var(--r-ink) !important; color: #000 !important; }
+
+/* scroll reveal: each section fades and rises once, as it comes into view */
+@media (prefers-reduced-motion: no-preference) {
+  .r-reveal { opacity: 0; transform: translateY(36px); transition: opacity 1s var(--r-ease), transform 1s var(--r-ease); }
+  .r-reveal.r-in { opacity: 1; transform: none; }
+  #hero-kpis .hb-stat { opacity: 0; transform: translateY(18px); animation: r-up .9s var(--r-ease) forwards; }
+  #hero-kpis .hb-stat:nth-child(2) { animation-delay: .07s } #hero-kpis .hb-stat:nth-child(3) { animation-delay: .14s }
+  #hero-kpis .hb-stat:nth-child(4) { animation-delay: .21s } #hero-kpis .hb-stat:nth-child(5) { animation-delay: .28s }
+}
+@keyframes r-up { to { opacity: 1; transform: none; } }
+
+/* ---------------------------------------------------------------- sign-in: quiet black, a soft glowing edge */
+.au { background: #000 !important; }
+.au-net { opacity: .35; }                                      /* the network stays, but as a faint backdrop */
+.au-vignette { background: radial-gradient(55% 50% at 50% 50%, transparent 0%, rgba(0,0,0,.55) 60%, #000 100%) !important; }
+.au-tag { display: none !important; }
+.au-card { background: rgba(22, 22, 24, .78) !important; border: 1px solid rgba(255,255,255,.07) !important; border-radius: 30px !important;
+  box-shadow: 0 40px 120px rgba(0,0,0,.7) !important; padding: 44px 40px 34px !important; width: min(460px, calc(100vw - 32px)) !important; }
+/* the glow: a soft, slowly circling light around the panel */
+.au-card::before { inset: -2px !important; padding: 2px !important; opacity: 1 !important;
+  background: conic-gradient(from var(--au-a, 0deg), #ff7a2f, #ff4f8b, #8b5cf6, #3b82f6, #22d3ee, #ff7a2f) !important; filter: saturate(1.1); }
+.au-card::after { content: ""; position: absolute; inset: -30px; border-radius: 50px; z-index: -1; pointer-events: none; opacity: .45; filter: blur(40px);
+  background: conic-gradient(from var(--au-a, 0deg), #ff7a2f, #ff4f8b, #8b5cf6, #3b82f6, #22d3ee, #ff7a2f); }
+.au-form h1 { font-family: var(--r-font); font-weight: 600 !important; font-size: 2.3rem !important; letter-spacing: -.035em !important; margin-top: 22px !important; }
+.au-sub { font-size: 15px; line-height: 1.5; }
+.au-brand span { font-weight: 600 !important; letter-spacing: -.01em; }
+.au-in { border-radius: 14px !important; background: #1c1c1e !important; border: 1px solid rgba(255,255,255,.1) !important; font-family: var(--r-font) !important; }
+.au-in:focus { border-color: var(--r-accent) !important; box-shadow: 0 0 0 4px rgba(255,122,47,.2) !important; }
+.au-in:focus + label, .au-in:not(:placeholder-shown) + label { color: var(--r-accent-2) !important; }
+.au-go { border-radius: 980px !important; height: 52px !important; background: var(--r-accent) !important; box-shadow: none !important; font-family: var(--r-font); font-weight: 600 !important; letter-spacing: -.01em; }
+.au-go:hover { background: #ff8a45 !important; filter: none !important; box-shadow: none !important; }
+.au-go::after { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .au-card::before, .au-card::after { animation: au-orbit 7s linear infinite !important; }
+  .au-card { animation: r-card 1.1s var(--r-ease) both .1s !important; }
+}
+@keyframes r-card { from { opacity: 0; transform: scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* --- refinements after review --- */
+/* the glow stays on the edge: the panel itself is solid */
+.au-card { background: #141416 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.au-card::after { inset: -14px !important; opacity: .32 !important; filter: blur(34px) !important; }
+/* one typeface everywhere on the Overview (the market used a typewriter font) */
+#market, #market *:not(svg):not(path):not(polyline):not(circle), #mk-side *, #vision *, #lb * { font-family: var(--r-font) !important; letter-spacing: normal; }
+#market .tb-kpi small, #market .tb-kpi > span:first-child, #market .tb-kpi .k { text-transform: none !important; letter-spacing: 0 !important; color: var(--r-ink-2) !important; font-weight: 500 !important; }
+#market td, #market .tb-kpi b, #mk-side b, #mk-race .race-v { font-variant-numeric: tabular-nums; }
+#market .sig { border-radius: 980px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important; padding: 3px 10px !important; }
+
+/* --- second review --- */
+/* glow lives outside the panel (a layer inside the panel would paint over its background) */
+.au-card::after { display: none !important; }
+.au-card { box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 0 70px rgba(255,122,47,.16), 0 0 140px rgba(139,92,246,.14), 0 40px 120px rgba(0,0,0,.75) !important; }
+/* data team: same calm surface as the other sections */
+#vision { background: var(--r-surface) !important; background-image: none !important; }
+#vision::before, #vision::after { display: none !important; }
+#vision .vis-stats .vs b, #vision .vs b { font-family: var(--r-font) !important; font-weight: 600 !important; letter-spacing: -.03em !important; }
+#vision .vis-stats .vs span, #vision .vs span { text-transform: none !important; letter-spacing: 0 !important; color: var(--r-ink-2) !important; font-size: 13px !important; }
+#vision .vis-stats { border-color: var(--r-line) !important; }

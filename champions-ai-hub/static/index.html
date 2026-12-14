@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Model Hub · Champions Group</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/cg-logo.png">
+<meta name="theme-color" content="#F26722">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/refined.css">
+<link rel="stylesheet" href="/console.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#overview" aria-label="Champions Group AI Model Hub, home">
+      <span class="brand-logo wide"><img src="/cg-logo-crop.png" alt="Champions Group" width="64" height="42"></span>
+      <span class="brand-text"><b>AI Model Hub</b><small>Champions Group</small></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#overview" data-tab="overview">Overview</a>
+      <a href="#models" data-tab="models">Models</a>
+      <a href="#choose" data-tab="choose">Help me choose</a>
+      <a href="#jev" data-tab="jev">Decision models</a>
+      <a href="#tests" data-tab="tests">Tests</a>
+      <a href="#cost" data-tab="cost">Cost calculator</a>
+      <a href="#notes" data-tab="notes">Team notes</a>
+    </nav>
+    <div class="sync">
+      <span class="sync-live" aria-hidden="true"></span>
+      <span id="sync-text" class="muted">Loading…</span>
+      <button id="sync-btn" class="btn btn-ghost btn-small" type="button">Update now</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- OVERVIEW -->
+  <section id="tab-overview" class="tab">
+    <div class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <div class="hb-stats" id="hero-kpis"></div>
+        <nav class="chapters" id="chapters" aria-label="On this page">
+          <a href="#market" data-ch="market">Market</a>
+          <a href="#vision" data-ch="vision">Data team</a>
+          <a href="#board" data-ch="board">Use cases</a>
+          <a href="#lb" data-ch="lb">Leaderboard</a>
+          <a href="#quant-card" data-ch="quant-card">Save on providers</a>
+          <a href="#spend" data-ch="spend">Our spend</a>
+          <a href="#bench-requests" data-ch="bench-requests">Models to test</a>
+        </nav>
+        <section class="card tb" id="market" aria-labelledby="mk-title">
+          <div class="tb-head">
+            <div><p class="tb-eyebrow">AI MODEL MARKET · LIVE</p><h2 id="mk-title">Us vs the world</h2></div>
+            <span class="live-pill dark" id="mk-at"><i></i>Live</span>
+          </div>
+          <div class="tb-port" id="mk-stats"></div>
+          <div class="tb-tabs" id="mk-tabs" role="tablist" aria-label="Filter the market"></div>
+          <div class="tb-grid">
+            <div class="tb-book"><table class="tb-table" id="mk-book"></table></div>
+            <aside class="tb-side" id="mk-side" aria-live="polite"></aside>
+          </div>
+          <p class="tb-note" id="mk-sub"></p>
+        </section>
+        <section class="card stack-sm vis" id="vision" aria-labelledby="vis-title">
+          <div class="section-head"><div><p class="eyebrow-dark">Multimodal benchmark · Data team</p><h2 id="vis-title" style="margin:0">Which AI should the data team use for each kind of data?</h2></div>
+            <span class="live-pill dark" id="vis-at"><i></i>Live</span></div>
+          <div class="vis-stats" id="vis-stats"></div>
+          <div class="vis-picks" id="vis-picks"></div>
+          <div class="vmap-legend small" aria-hidden="true"><span><i class="vd-dot pass"></i>Passes tiers 1–3 in every run</span><span><i class="vd-dot part"></i>Passes the floor, not every tier</span>
+            <span><i class="vd-dot fail"></i>Fails the floor (tier 1)</span><span><i class="vd-dot pass chat"></i>ChatGPT family</span><span class="vmap-axis-note">← cheaper · cost per 1,000 files · pricier →</span></div>
+          <div class="vmap" id="vis-map" role="list"></div>
+          <div class="vis-foot small" id="vis-foot"></div>
+          <div class="board-tip" id="vis-tip" hidden></div>
+        </section>
+        <div class="board" id="board">
+          <div class="uc-head uc-first"><h3 id="uc-title">Use cases</h3><span class="small" id="uc-sub"></span></div>
+          <div class="uc-grid" id="uc-grid"></div>
+          <div class="bb-head">
+            <div><h2 class="board-title">Benchmark board: the models we pay for</h2><p class="small board-sub" id="race-note"></p></div>
+            <div class="bb-tools" id="bb-tools" role="group" aria-label="Board view"></div>
+          </div>
+          <div class="bb-cols small" aria-hidden="true"><span>Model</span><span>Our spend, 30 days</span><span id="bb-strip-h">Use cases passed</span><span>Cost / 1,000 tasks</span><span>Verdict</span></div>
+          <div class="bb-rows" id="bb-rows" role="list"></div>
+          <div class="lb-foot small" id="race-foot"></div>
+          <div class="board-tip" id="lb-tip" hidden></div>
+        </div>
+        <section class="lbx" id="lb" aria-labelledby="lbx-title"></section>
+      </div>
+    </div>
+    <div class="wrap stack">
+      <section class="watch" aria-labelledby="watch-title">
+        <p class="small muted" id="watch-at" hidden></p>
+        <div id="watch-cards" hidden></div>
+        <div class="card stack-sm" id="quant-card">
+          <div class="section-head"><div><h2 id="watch-title" style="margin:0">Cheaper ways to buy the models we already use</h2>
+            <p class="small muted" style="margin:4px 0 0">The same model is sold by many providers at different prices and precisions (4-bit, 8-bit…). Here is what our real traffic from the last 30 days would have cost at each one.</p></div></div>
+          <div class="qc-legend small" aria-label="Legend"><span><i class="qs s-in"></i>New input</span><span><i class="qs s-cache"></i>Cached input</span><span><i class="qs s-out"></i>Output</span><span><i class="qc-dash"></i>What we paid</span><span><b class="qc-tested">✓</b> passed our 7 jobs on that provider</span></div>
+          <div id="quant-rows" class="quant-rows"></div>
+          <p class="small" id="quant-take"></p>
+        </div>
+      </section>
+      <section class="card mf-compact spend-tile" id="spend" aria-labelledby="mf-title">
+        <button type="button" class="sp-mini" id="sp-open" aria-haspopup="dialog" aria-controls="spend-pop">
+          <span class="sp-mini-l"><span class="sp-eyebrow">AI spend · last 30 days</span><span id="sp-mini-head" class="sp-mini-head"></span></span>
+          <span id="sp-mini-bar" class="sp-mini-bar" aria-hidden="true"></span>
+          <span class="sp-mini-go">Open breakdown <span aria-hidden="true">↗</span></span>
+        </button>
+        <div class="spend-pop" id="spend-pop" role="dialog" aria-modal="false" aria-labelledby="mf-title" hidden>
+        <div class="sp-bar" id="sp-drag" title="Drag to move"><span class="sp-grip" aria-hidden="true">⋮⋮</span><h2 id="mf-title">AI spend, last 30 days</h2>
+          <button type="button" class="sp-x" id="sp-close" aria-label="Close">✕</button></div>
+        <div class="sp-body stack-sm">
+        <span class="small muted">Savings per model are in "Us vs the world" at the top.</span>
+        <div id="rank-team" class="mf"></div>
+        <details class="small"><summary>How verdicts are decided</summary><p class="small muted">Keep = best value for at least one job, or nothing cheaper passed the same jobs. Switch = a tested model passed every job this one passed at 1.5× or more lower cost and can read the team's real request size; try it on real work before switching. Test first = the team pays for it but it has no results. Our test tasks are short and made-up, so savings are estimates.</p></details>
+        <details class="small" hidden><summary>Show as a table</summary><div id="rank-team-table" class="table-wrap"></div></details>
+        </div></div>
+      </section>
+      <section class="card stack-sm" id="bench-requests" aria-labelledby="tq-title">
+        <div class="section-head"><div><h2 id="tq-title" style="margin:0">New models worth testing</h2>
+          <p class="small muted" style="margin:4px 0 0">New releases from major AI labs, models climbing the world rankings, newer versions of models we pay for, and the watchlist, ranked by how relevant they are to us. Test one, or the top 8, on our jobs.</p></div></div>
+        <div id="bench-queue" class="bq"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- MODELS -->
+  <section id="tab-models" class="tab" hidden>
+    <div class="wrap stack">
+      <div class="section-head"><h2>All models</h2><p class="muted">Every model the team used in the last 30 days, plus every benchmarked model.</p></div>
+      <div class="filters">
+        <input id="model-search" class="input" type="search" placeholder="Search models, e.g. deepseek or haiku" aria-label="Search models">
+        <div class="chips" role="group" aria-label="Filter">
+          <button class="chip on" data-filter="all" type="button">All</button>
+          <button class="chip" data-filter="used" type="button">Used by the team</button>
+          <button class="chip" data-filter="bench" type="button">Benchmarked</button>
+          <button class="chip" data-filter="needs" type="button">Needs a benchmark</button>
+          <button class="chip" data-filter="tried" type="button">Tried only or N/A</button>
+        </div>
+      </div>
+      <div id="model-summary"></div>
+      <div class="models" id="models"></div>
+    </div>
+  </section>
+
+  <!-- CHOOSE -->
+  <section id="tab-choose" class="tab" hidden>
+    <div class="wrap narrow stack">
+      <div class="section-head"><h2>Help me choose a model</h2></div>
+      <p class="lede">Describe the job in a sentence or two. Jev decides which benchmarked job it is and says how sure it is; the hub then recommends the best-value tested model. When Jev isn't sure, or the task needs two jobs, it says so instead of guessing. You decide.</p>
+      <div class="who-uses" id="who-uses" aria-label="Models used on this page">
+        <div><span class="wu-k">🧭 Decides the job</span><b class="m-jev">Jev 1.14</b><code class="m-jev-id">typesafe/jev-1.14</code><small class="m-jev-build"></small></div>
+        <div><span class="wu-k">✍ Second opinion + starter prompt</span><b class="m-adv">Claude Haiku 5.5</b><code class="m-adv-id">anthropic/claude-haiku-5.5</code></div>
+        <div><span class="wu-k">📊 Picks the model</span><b>Our benchmark</b><small>cheapest model that passed that job in every run · no AI</small></div>
+      </div>
+      <form id="advise-form" class="card stack-sm">
+        <label for="task">What do you need the model to do?</label>
+        <textarea id="task" class="input" rows="4" placeholder="Example: Read 5,000 hospital web pages a month and pull out the EHR system each one uses."></textarea>
+        <div class="row">
+          <div class="field">
+            <label for="volume">Roughly how many times a month?</label>
+            <input id="volume" class="input" type="number" min="0" step="100" value="1000">
+          </div>
+          <label class="check"><input id="use-jev" type="checkbox" checked> Let <b class="m-jev">Jev 1.14</b> decide the job (recommended: it says how sure it is)</label>
+        </div>
+        <button class="btn btn-primary" type="submit" id="advise-btn">Suggest a model</button>
+        <p class="muted small">Describe the job; don't paste real records, patient data or passwords. If you do, the advisor stops and sends nothing. Your description is sent to <b class="m-jev">Jev 1.14</b> and <b class="m-adv">Claude Haiku 5.5</b> on OpenRouter (Haiku writes the starter prompt).</p>
+      </form>
+      <div id="advice"></div>
+      <div class="section-head" id="history-head"><h2>Your past questions</h2>
+        <button class="btn btn-ghost" type="button" id="history-clear">Clear all</button></div>
+      <p class="muted small">Every question is kept here so you can reopen its answer. Delete any you don't need. Questions that contained sensitive data are not saved.</p>
+      <div id="history" class="stack-sm"></div>
+    </div>
+  </section>
+
+  <!-- JEV -->
+  <section id="tab-jev" class="tab" hidden>
+    <div class="wrap stack">
+      <div class="section-head"><h2>Decision models (Jev and others)</h2><p class="muted" id="jev-at"></p></div>
+      <p class="lede">Jev is a decision model: it picks one option from a fixed list and says how sure it is. This hub uses it only for bounded decisions, with code and people deciding what happens next. Below: how it is used, how its live routing is doing against people's labels, how it compared with rules and ordinary models, and the mistakes worth a second look.</p>
+      <div id="jev-play"></div>
+      <div id="dm-planning"></div>
+      <div id="jev-body" class="stack"></div>
+    </div>
+  </section>
+
+  <!-- TESTS -->
+  <section id="tab-tests" class="tab" hidden>
+    <div class="wrap stack">
+      <div class="ts" id="tests-body"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS (reached from the account menu) -->
+  <section id="tab-settings" class="tab" hidden>
+    <div class="wrap stack" id="settings-body"></div>
+  </section>
+
+  <!-- COST -->
+  <section id="tab-cost" class="tab" hidden>
+    <div class="wrap narrow stack">
+      <div class="section-head"><h2>Cost calculator</h2></div>
+      <p class="lede">Compare what a workload would cost per month on different models, using OpenRouter list prices. Pick a model the team already uses to start from its real average request size.</p>
+      <div class="card stack-sm">
+        <div class="row">
+          <div class="field grow"><label for="cost-from">Start from a team workload (optional)</label><select id="cost-from" class="input"></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="c-req">Requests a month</label><input id="c-req" class="input" type="number" min="0" value="10000"></div>
+          <div class="field"><label for="c-in">Input tokens each</label><input id="c-in" class="input" type="number" min="0" value="1500"></div>
+          <div class="field"><label for="c-out">Output tokens each</label><input id="c-out" class="input" type="number" min="0" value="300"></div>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="table" id="cost-table">
+        <thead><tr><th>Model</th><th class="num">$ in / 1M</th><th class="num">$ out / 1M</th><th class="num">Monthly cost</th><th>Benchmark</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="muted small">Reasoning models also bill their "thinking" tokens as output, so real costs can be higher than this estimate.</p>
+    </div>
+  </section>
+
+  <!-- NOTES -->
+  <section id="tab-notes" class="tab" hidden>
+    <div class="wrap stack">
+      <div class="section-head"><h2>Team notes</h2></div>
+      <p class="lede">Used a model for real work? Record how it went. These notes sit next to the benchmark on each model, so the next person learns from you.</p>
+      <div class="split">
+        <form id="note-form" class="card stack-sm">
+          <div class="field"><label for="n-model">Model</label><select id="n-model" class="input"></select></div>
+          <div class="field"><label for="n-lane">Job</label><select id="n-lane" class="input"></select></div>
+          <div class="field"><label>How well did it do?</label>
+            <div class="stars" id="n-stars" role="radiogroup" aria-label="Rating"></div></div>
+          <div class="field"><label for="n-note">What happened</label><textarea id="n-note" class="input" rows="3" placeholder="Example: Handled 2,000 title cleanups; got 'Head of' seniority wrong about 1 in 50."></textarea></div>
+          <div class="field"><label for="n-by">Your name</label><input id="n-by" class="input" placeholder="Optional"></div>
+          <button class="btn btn-primary" type="submit">Save note</button>
+          <p id="note-msg" class="small" role="status"></p>
+        </form>
+        <div class="stack-sm">
+          <h3>Latest notes</h3>
+          <div id="notes-list" class="stack-sm"></div>
+          <h3>Benchmark requests</h3>
+          <div id="queue-list" class="stack-sm"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-scrim" data-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <button class="drawer-close btn btn-ghost" type="button" data-close aria-label="Close">Close</button>
+    <div id="drawer-body"></div>
+  </aside>
+</div>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <span class="brand-logo wide lg"><img src="/cg-logo-crop.png" alt="Champions Group" width="92" height="60"></span>
+      <div><b>AI Model Hub</b><p class="small">Empowering Innovation. Building Resilience.</p></div>
+    </div>
+    <nav class="foot-col" aria-label="Footer: sections"><b>Hub</b>
+      <a href="#overview">Overview</a><a href="#models">Models</a><a href="#choose">Help me choose</a><a href="#jev">Decision models</a><a href="#cost">Cost calculator</a><a href="#notes">Team notes</a></nav>
+    <div class="foot-col"><b>Data</b>
+      <a href="https://openrouter.ai/rankings" target="_blank" rel="noopener">OpenRouter rankings ↗</a>
+      <a href="https://openrouter.ai/rankings/decisions" target="_blank" rel="noopener">Decision leaderboard ↗</a>
+      <a href="https://openrouter.ai/rankings/video" target="_blank" rel="noopener">Video leaderboard ↗</a></div>
+    <div class="foot-col"><b>Champions Group</b>
+      <a href="https://www.championsgroup.com" target="_blank" rel="noopener">championsgroup.com ↗</a>
+      <span class="small">Internal tool. Benchmarks use made-up test data only.</span></div>
+  </div>
+  <div class="wrap foot-base small">© 2026 Champions Group · AI Model Hub</div>
+</footer>
+<script src="/app.js"></script>
+<script src="/console.js"></script>
+<script src="/jevplay.js"></script>
+</body>
+</html>
