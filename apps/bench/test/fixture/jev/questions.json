@@ -1121,7 +1121,7 @@
    "family": "Same person",
    "state": {
     "record_a": "Vikram Reddy | Orchid BioLabs | Lab Director | vreddy@orchidbiolabs.com | 415-555-0190",
-    "record_b": "Vik Reddy | Orchid Bio Labs | Director, Laboratory Operations | vik.reddy@gmail.com | 415.555.0190"
+    "record_b": "Vik Reddy | Orchid Bio Labs | Director, Laboratory Operations | vik.reddy@example.com | 415.555.0190"
    },
    "questions": [
     "same_person"
