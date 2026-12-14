@@ -5,3 +5,4 @@ import "./results";
 import "../actions/index";
 import "../jobs/index";
 import "./files";
+import "./small";

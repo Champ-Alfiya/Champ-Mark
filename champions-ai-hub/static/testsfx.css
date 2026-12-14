@@ -1,0 +1,135 @@
+/* ---------- Test library: terminal skin ---------- */
+#tab-tests {
+  --hx-bg: #030709; --hx-panel: rgba(6, 18, 16, .78); --hx-line: rgba(57, 255, 136, .18); --hx-green: #39ff88; --hx-cyan: #22d3ee; --hx-amber: #ffcc4d; --hx-red: #ff5f6d;
+  --hx-text: #c8f7dc; --hx-dim: #6fa58a; --hx-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  /* override the site's colours inside this tab */
+  --ink: var(--hx-text); --ink-soft: #a6dcc0; --muted: var(--hx-dim); --line: var(--hx-line); --panel: var(--hx-panel); --panel-2: rgba(57, 255, 136, .06); --bg: var(--hx-bg);
+  --ok: var(--hx-green); --bad: var(--hx-red); --warn: var(--hx-amber);
+  position: relative; isolation: isolate; background: var(--hx-bg); color: var(--hx-text); font-family: var(--hx-mono); min-height: 100vh;
+}
+#tab-tests .hx-rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -2; opacity: .35; pointer-events: none; }
+#tab-tests .hx-scan { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.22) 3px), radial-gradient(ellipse at 50% 20%, rgba(57,255,136,.08), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(0,0,0,.6), transparent 70%); }
+#tab-tests[hidden] .hx-rain, #tab-tests[hidden] .hx-scan { display: none; }
+
+/* hero = terminal window */
+#tab-tests .ts-hero { position: relative; border: 1px solid var(--hx-line); border-radius: 14px; background: linear-gradient(180deg, rgba(10, 30, 24, .9), rgba(4, 12, 10, .85)); padding: 46px 26px 22px; box-shadow: 0 0 0 1px rgba(57,255,136,.05), 0 20px 60px -30px rgba(57,255,136,.45), inset 0 0 40px rgba(57,255,136,.05); overflow: hidden; }
+#tab-tests .ts-hero::before { content: "● ● ●"; position: absolute; top: 12px; left: 16px; letter-spacing: 4px; font-size: .7rem; color: #ff5f6d; text-shadow: 14px 0 #ffcc4d, 28px 0 #39ff88; }
+#tab-tests .ts-hero::after { content: "tests — zsh — 120×40"; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: .74rem; color: var(--hx-dim); }
+.hx-prompt { font-size: .95rem; margin-bottom: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-user { color: var(--hx-green); font-weight: 700; } .hx-path { color: var(--hx-cyan); } .hx-sep { color: var(--hx-dim); margin: 0 2px; } .hx-cmd { color: #fff; }
+.hx-cur { display: inline-block; width: .6em; height: 1.1em; vertical-align: -2px; margin-left: 3px; background: var(--hx-green); animation: hx-blink 1s steps(1) infinite; box-shadow: 0 0 8px var(--hx-green); }
+@keyframes hx-blink { 50% { opacity: 0; } }
+#tab-tests .ts-kicker { color: var(--hx-cyan); font-family: var(--hx-mono); text-transform: none; letter-spacing: 0; }
+#tab-tests .ts-title { font-family: var(--hx-mono); color: var(--hx-green); font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.02em; text-shadow: 0 0 18px rgba(57,255,136,.55); }
+#tab-tests .ts-lede { color: var(--ink-soft); }
+#tab-tests .ts-stats > div { border: 1px solid var(--hx-line); background: rgba(57,255,136,.05); border-radius: 10px; }
+#tab-tests .ts-stats b { color: var(--hx-green); font-family: var(--hx-mono); text-shadow: 0 0 12px rgba(57,255,136,.6); font-variant-numeric: tabular-nums; }
+#tab-tests .ts-stats span { color: var(--hx-dim); }
+
+/* glitch on the title */
+.hx-glitch { position: relative; display: inline-block; }
+.hx-glitch::before, .hx-glitch::after { content: attr(data-text); position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.hx-glitch::before { color: var(--hx-cyan); animation: hx-g1 6s infinite; }
+.hx-glitch::after { color: var(--hx-red); animation: hx-g2 6s infinite; }
+@keyframes hx-g1 { 0%, 92%, 100% { opacity: 0; transform: none; } 93% { opacity: .8; transform: translate(-3px, -1px); clip-path: inset(10% 0 55% 0); } 95% { opacity: .8; transform: translate(2px, 1px); clip-path: inset(60% 0 10% 0); } }
+@keyframes hx-g2 { 0%, 92%, 100% { opacity: 0; transform: none; } 94% { opacity: .7; transform: translate(3px, 0); clip-path: inset(30% 0 40% 0); } 96% { opacity: .7; transform: translate(-2px, 1px); clip-path: inset(5% 0 80% 0); } }
+
+/* suite tabs = terminal tabs */
+#tab-tests .ts-tab { font-family: var(--hx-mono); color: var(--hx-dim); background: rgba(57,255,136,.04); border: 1px solid var(--hx-line); border-radius: 8px; transition: color .2s, box-shadow .2s, background .2s; }
+#tab-tests .ts-tab:hover { color: var(--hx-text); box-shadow: 0 0 14px -4px rgba(57,255,136,.6); }
+#tab-tests .ts-tab.on { color: var(--hx-bg); background: var(--hx-green); border-color: var(--hx-green); box-shadow: 0 0 20px -4px var(--hx-green); }
+#tab-tests .ts-tab.on small { color: var(--hx-bg); }
+#tab-tests .ts-tab::before { content: "./"; opacity: .6; }
+#tab-tests .ts-about { color: var(--ink-soft); border-left: 2px solid var(--hx-cyan); padding-left: 12px; }
+#tab-tests .ts-about::before { content: "# "; color: var(--hx-cyan); }
+
+/* list of tests */
+#tab-tests .ts-side input { font-family: var(--hx-mono); background: rgba(0,0,0,.5); color: var(--hx-text); border: 1px solid var(--hx-line); border-radius: 8px; }
+#tab-tests .ts-side input::placeholder { color: var(--hx-dim); }
+#tab-tests .ts-side input:focus { outline: none; border-color: var(--hx-green); box-shadow: 0 0 0 3px rgba(57,255,136,.15); }
+#tab-tests .ts-g { font-family: var(--hx-mono); color: var(--hx-cyan); text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; }
+#tab-tests .ts-g::before { content: "[ "; } #tab-tests .ts-g::after { content: " ]"; }
+#tab-tests .ts-t { position: relative; font-family: var(--hx-mono); background: rgba(5, 16, 14, .7); border: 1px solid var(--hx-line); border-radius: 8px; color: var(--hx-text); transition: border-color .2s, box-shadow .2s, transform .15s; }
+#tab-tests .ts-t b { color: var(--hx-green); }
+#tab-tests .ts-t small { color: var(--hx-dim); }
+#tab-tests .ts-t::after { content: ""; position: absolute; left: 0; right: 0; top: -30%; height: 30%; background: linear-gradient(180deg, transparent, rgba(57,255,136,.18), transparent); opacity: 0; }
+#tab-tests .ts-t:hover { border-color: rgba(57,255,136,.6); box-shadow: 0 0 18px -6px var(--hx-green); transform: translateX(3px); }
+#tab-tests .ts-t:hover::after { opacity: 1; animation: hx-sweep .8s linear; }
+@keyframes hx-sweep { to { top: 110%; } }
+#tab-tests .ts-t.on { border-color: var(--hx-green); background: rgba(57,255,136,.12); box-shadow: inset 3px 0 0 var(--hx-green), 0 0 22px -8px var(--hx-green); }
+
+/* detail panel */
+#tab-tests .ts-detail { background: var(--hx-panel); border: 1px solid var(--hx-line); border-radius: 12px; backdrop-filter: blur(4px); animation: hx-boot .35s ease-out; }
+@keyframes hx-boot { from { opacity: 0; transform: translateY(6px); filter: brightness(1.8); } }
+#tab-tests .ts-head h3 { font-family: var(--hx-mono); color: #fff; }
+#tab-tests .ts-head a { color: var(--hx-cyan); }
+#tab-tests details > summary { font-family: var(--hx-mono); color: var(--hx-cyan); cursor: pointer; }
+#tab-tests pre, #tab-tests .ts-out, #tab-tests .ts-prompt pre { font-family: var(--hx-mono); background: rgba(0, 0, 0, .55); color: #b9ffd6; border: 1px solid var(--hx-line); border-radius: 8px; text-shadow: 0 0 6px rgba(57,255,136,.25); }
+#tab-tests code { color: var(--hx-amber); background: rgba(255, 204, 77, .08); }
+#tab-tests .ts-run { border: 1px solid var(--hx-line); border-radius: 10px; background: rgba(0,0,0,.35); transition: border-color .2s, box-shadow .2s; }
+#tab-tests .ts-run:hover { border-color: rgba(57,255,136,.5); box-shadow: 0 0 20px -10px var(--hx-green); }
+#tab-tests .ts-run > summary b { color: #fff; }
+.hx-arrow { color: var(--hx-green); margin-right: 6px; display: inline-block; transition: transform .2s; }
+#tab-tests .ts-run[open] .hx-arrow { transform: rotate(90deg); }
+#tab-tests .ts-score { font-family: var(--hx-mono); border-radius: 6px; }
+#tab-tests .ts-score.ok { color: var(--hx-bg); background: var(--hx-green); box-shadow: 0 0 12px -2px var(--hx-green); }
+#tab-tests .ts-score.mid { color: var(--hx-bg); background: var(--hx-amber); }
+#tab-tests .ts-score.bad { color: #fff; background: var(--hx-red); }
+#tab-tests .ts-id.ok { color: var(--hx-green); } #tab-tests .ts-id.bad { color: var(--hx-red); }
+#tab-tests .ts-dots i.ok { background: var(--hx-green); box-shadow: 0 0 6px var(--hx-green); } #tab-tests .ts-dots i.bad { background: var(--hx-red); }
+#tab-tests .ts-filter select, #tab-tests select.input { font-family: var(--hx-mono); background: rgba(0,0,0,.5); color: var(--hx-text); border: 1px solid var(--hx-line); }
+#tab-tests .ts-ans th, #tab-tests .ts-ans td { border-color: var(--hx-line); }
+#tab-tests .ts-ans th { color: var(--hx-cyan); background: rgba(34,211,238,.06); }
+#tab-tests td.ok { color: var(--hx-green); } #tab-tests td.bad { color: var(--hx-red); }
+#tab-tests ::selection { background: var(--hx-green); color: var(--hx-bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  #tab-tests .hx-rain { display: none; }
+  .hx-cur, .hx-glitch::before, .hx-glitch::after, #tab-tests .ts-detail, #tab-tests .ts-t:hover::after { animation: none !important; }
+}
+/* fixes: list rows must keep their height; header command line on its own row; window dots */
+#tab-tests .ts-list { grid-auto-rows: max-content; align-content: start; }
+#tab-tests .ts-t { overflow: visible; }
+#tab-tests .ts-t::after { display: none; }
+#tab-tests .ts-t.on, #tab-tests .ts-t.on small { color: var(--hx-text); }
+#tab-tests .ts-t.on small { opacity: .8; }
+#tab-tests .hx-prompt { flex-basis: 100%; order: -1; }
+#tab-tests .ts-hero::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #ff5f6d; box-shadow: 18px 0 #ffcc4d, 36px 0 #39ff88; top: 14px; left: 18px; letter-spacing: 0; text-shadow: none; }
+
+/* ===== calmer terminal (readability first): soft white text, muted green accents, no glow ===== */
+#tab-tests { --hx-green: #4ade80; --hx-cyan: #67c7d9; --hx-text: #e6ece8; --hx-dim: #8fa39a; --ink-soft: #c9d3ce; --hx-line: rgba(143, 163, 154, .22); }
+#tab-tests .hx-rain { opacity: .14; }
+#tab-tests .hx-scan { background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.1) 3px), radial-gradient(ellipse at 50% 100%, rgba(0,0,0,.5), transparent 70%); }
+#tab-tests .ts-hero { background: rgba(8, 14, 12, .92); box-shadow: 0 12px 40px -24px rgba(0,0,0,.8); }
+#tab-tests .ts-title { color: var(--hx-text); text-shadow: none; }
+#tab-tests .ts-title::first-letter { color: var(--hx-green); }
+#tab-tests .ts-stats b { color: var(--hx-text); text-shadow: none; }
+#tab-tests .ts-stats > div { background: rgba(255,255,255,.03); }
+.hx-cur { box-shadow: none; }
+.hx-glitch::before, .hx-glitch::after { display: none; }
+#tab-tests .ts-tab.on { color: var(--hx-text); background: rgba(74, 222, 128, .1); border-color: var(--hx-green); box-shadow: none; }
+#tab-tests .ts-tab.on small { color: var(--hx-text); }
+#tab-tests .ts-tab:hover { box-shadow: none; border-color: rgba(143,163,154,.5); }
+#tab-tests .ts-t { background: rgba(10, 16, 14, .9); }
+#tab-tests .ts-t:hover { box-shadow: none; border-color: rgba(143,163,154,.55); }
+#tab-tests .ts-t.on { background: rgba(74, 222, 128, .08); box-shadow: inset 3px 0 0 var(--hx-green); }
+#tab-tests .ts-detail { background: rgba(8, 14, 12, .94); }
+#tab-tests pre, #tab-tests .ts-out, #tab-tests .ts-prompt pre { color: var(--hx-text); text-shadow: none; background: rgba(0, 0, 0, .45); }
+#tab-tests .ts-run:hover { box-shadow: none; border-color: rgba(143,163,154,.5); }
+#tab-tests .ts-score.ok { color: #06210f; background: var(--hx-green); box-shadow: none; }
+#tab-tests .ts-dots i.ok { box-shadow: none; }
+#tab-tests code { color: #f0d58a; }
+
+/* ===== green only where it means "passed" ===== */
+#tab-tests { --hx-accent: #c9d3ce; --hx-cyan: #9fb1aa; }
+#tab-tests .ts-title::first-letter { color: inherit; }
+.hx-cur { background: var(--hx-text); }
+#tab-tests .ts-t b, #tab-tests .ts-g, #tab-tests .ts-kicker, #tab-tests .ts-about::before, #tab-tests details > summary, #tab-tests .ts-head a { color: var(--hx-accent); }
+#tab-tests .ts-about { border-left-color: var(--hx-line); }
+#tab-tests .ts-tab.on { background: rgba(255,255,255,.08); border-color: rgba(230,236,232,.55); }
+#tab-tests .ts-t.on { background: rgba(255,255,255,.06); box-shadow: inset 3px 0 0 var(--hx-text); border-color: rgba(230,236,232,.4); }
+#tab-tests .ts-side input:focus { border-color: rgba(230,236,232,.5); box-shadow: none; }
+#tab-tests .hx-arrow { color: var(--hx-dim); }
+#tab-tests .ts-ans th { color: var(--hx-accent); background: rgba(255,255,255,.04); }
+#tab-tests ::selection { background: #e6ece8; color: #0a0f0d; }

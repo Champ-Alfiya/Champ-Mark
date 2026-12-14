@@ -12,6 +12,7 @@ import {
   appendJsonlPy, cpSlice, errStr, F, fmtF, fmtG, get, httpJsonPy, isDict, type J, jsonlRowsPy, jsonlUpdate, loadsSemi, or, pyFloatOf, pyHandler,
   pyIter, pyMax, pyStr, readJsonSemi, send, strCut, truthy, uuid12, writeJsonPy,
 } from "./pyhelp";
+import { testKey } from "../auth/userkeys";
 
 // ------------------------------------------------------------------ Jev triage
 const JEV_PACK = join(BENCH, "jev");
@@ -33,7 +34,7 @@ export async function jevTriage(record: string, question: string): Promise<J> {
   if (truthy(get(readJsonSemi<J>(join(BENCH, "results", "jev", "summary.json"), {}), "methods"))) { jsonlRowsPy("triage.jsonl"); jsonlRowsPy("advice_history.jsonl"); }
   const caseRow = ((or(get(jevView(), "cases"), []) as J[])).find((c) => c.record === record && c.question === question) ?? null;
   if (!(truthy(rec) && truthy(qdef) && truthy(g) && truthy(caseRow))) return { error: "That case isn't in the current Jev results." };
-  const k = keyFrom(TEST_KEY_FILE, "OPENROUTER_API_KEY");
+  const k = testKey();
   if (!k) return { error: "No testing key found." };
   const answers = [...new Set((caseRow!.wrong as J[]).map((w) => pyDumps(w.pred)))].sort(cmpStr);   // which model said it is left out on purpose
   const state = { input: rec!.state, question: qdef.instructions,
@@ -130,12 +131,13 @@ post("/api/video", pyHandler((_c, d: J) => {
 }));
 
 // ------------------------------------------------------------------ test budget
-const BUDGET: { at: number; val: J | null } = { at: 0, val: null };
+const BUDGETS = new Map<string, { at: number; val: J | null }>();   // per key: a personal key has its own budget
 
 /** Limit and what's left on the testing key, checked at most every 2 minutes (a free, read-only call). */
 export async function testBudget(force = false): Promise<J> {
+  const k = testKey();
+  const BUDGET = BUDGETS.get(k ?? "") ?? { at: 0, val: null }; BUDGETS.set(k ?? "", BUDGET);
   if (!force && BUDGET.val !== null && Date.now() / 1000 - BUDGET.at < 120) return BUDGET.val;
-  const k = keyFrom(TEST_KEY_FILE, "OPENROUTER_API_KEY");
   let val: J = { known: false };
   if (k) {
     try {

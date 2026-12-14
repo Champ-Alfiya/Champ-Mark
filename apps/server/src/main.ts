@@ -13,6 +13,11 @@ import { registerAccountRoutes } from "./auth/account";
 import { registerMcp, TOOL_NAMES } from "./mcp";
 import { registerIntegrationRoutes } from "./auth/integrations";
 import { registerJevPlay } from "./actions/jevplay";
+import { registerSmallAdvisor } from "./actions/smalladvisor";
+import { registerQuantRun } from "./jobs/quantrun";
+import { registerCirro } from "./actions/cirro";
+import { registerUserKeyRoutes, runAs } from "./auth/userkeys";
+import { who } from "./auth/routes";
 
 const app = new Hono();
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
@@ -26,11 +31,17 @@ app.use("*", async (c, next) => {
 });
 // sign-in gate: every /api, /vision-img and /fe request needs a signed-in person or an API key
 app.use("*", authGate);
+// personal keys: AI requests made by a signed-in person can use their own connected key
+app.use("*", (c, next) => runAs(who(c)?.user.id, next));
 registerAuthRoutes({ get: (path, h) => GET.set(path, (c) => h(c)), post: (path, h) => POST.set(path, (c, b) => h(c, b)) });
 registerAccessRoutes({ get: (path, h) => GET.set(path, (c) => h(c)), post: (path, h) => POST.set(path, (c, b) => h(c, b)) });
 registerAccountRoutes({ get: (path, h) => (path.includes(":") ? GET_PREFIX.push([path.split(":")[0]!, (c) => h(c)]) : GET.set(path, (c) => h(c))), post: (path, h) => POST.set(path, (c, b) => h(c, b)) });
 registerIntegrationRoutes({ get: (path, h) => GET.set(path, (c) => h(c)), post: (path, h) => POST.set(path, (c, b) => h(c, b)) }, TOOL_NAMES);
 registerJevPlay({ get: (path, h) => GET.set(path, (c) => h(c)), post: (path, h) => POST.set(path, (c, b) => h(c, b)) });
+registerUserKeyRoutes({ get: (path, h) => GET.set(path, (c) => h(c)), post: (path, h) => POST.set(path, (c, b) => h(c, b)) });
+registerCirro({ get: (path, h) => GET.set(path, (c) => h(c)), post: (path, h) => POST.set(path, (c, b) => h(c, b)) });
+registerQuantRun({ get: (path, h) => GET.set(path, (c) => h(c)), post: (path, h) => POST.set(path, (c, b) => h(c, b)) });
+registerSmallAdvisor({ get: (path, h) => GET.set(path, (c) => h(c)), post: (path, h) => POST.set(path, (c, b) => h(c, b)) });
 
 async function proxy(c: any) {
   const url = PY_URL + c.req.path + (new URL(c.req.url).search || "");
@@ -51,7 +62,9 @@ app.get("*", async (c) => {
   // static UI
   const f = resolve(STATIC, p === "/" || p === "" ? "index.html" : p.replace(/^\//, ""));
   if (f.startsWith(resolve(STATIC) + sep)) {
-    try { return c.body(await readFile(f), 200, { "Content-Type": TYPES[extname(f)] ?? "application/octet-stream" }); } catch { /* fall through */ }
+    try { return c.body(await readFile(f), 200, { "Content-Type": TYPES[extname(f)] ?? "application/octet-stream",
+      // pages and scripts change with every update: browsers must check for a newer copy (images can be cached)
+      "Cache-Control": /\.(html|js|css)$/.test(f) ? "no-cache" : "public, max-age=86400" }); } catch { /* fall through */ }
   }
   return c.json({ error: "not found" }, 404);
 });

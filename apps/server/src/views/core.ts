@@ -156,7 +156,7 @@ function quantRoutes(mid: string, u: J | undefined, bench?: J | null) {
 }
 
 /** Same model, different precision: jobs passed, cost and speed per precision variant. */
-function quantBench(): Record<string, J> {
+export function quantBench(): Record<string, J> {
   if (!existsSync(SCORES_CSV)) return {};
   const rows = csvDicts(SCORES_CSV);
   const variants = new Set(rows.filter((r) => r.model!.includes("@")).map((r) => r.model!.split("@")[0]!));

@@ -34,7 +34,7 @@ const state = { overview: null, models: [], filter: "all", search: "" };
 // ---------- header shadow on scroll; section bar ----------
 addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 8), { passive: true });
 (function chapters() {
-  const ids = ["market", "vision", "board", "bench-requests", "quant-card", "spend"];
+  const ids = ["market", "vision", "board", "quant-card", "spend"];
   const links = () => [...document.querySelectorAll("#chapters a")];
   document.addEventListener("click", (e) => {
     const a = e.target.closest("#chapters a, #hx-market"); if (!a) return;
@@ -92,8 +92,8 @@ function show() {
   const tab = (location.hash || "#overview").slice(1);
   if (location.hash === "#planning") { location.replace("#overview/sheet/BIGPLAN"); return; }
   if (location.hash === "#settings") { location.replace("#account/profile"); return; }
-  const known = ["overview", "models", "choose", "jev", "tests", "cost", "notes", "settings"];
-  const t0 = tab.split("/")[0], t = t0 === "account" || t0 === "admin" ? "settings" : known.includes(t0) ? t0 : "overview";
+  const known = ["overview", "models", "choose", "jev", "cirro", "small", "tests", "cost", "notes", "settings"];
+  const t0 = tab.split("/")[0] === "multimodal" ? "small" : tab.split("/")[0] === "cirrologix" ? "cirro" : tab.split("/")[0], t = t0 === "account" || t0 === "admin" ? "settings" : known.includes(t0) ? t0 : "overview";
   // history: remember where the person came from (in-app only), and the scroll position of the page they left
   // every history entry gets a number, so we can tell a new visit from Back/Forward
   const prevTab = NAV.tab;
@@ -118,6 +118,8 @@ function show() {
   $$(".tabs a").forEach((a) => a.classList.toggle("on", a.dataset.tab === t));
   if (t === "jev" && booted) loadJev();  // labels and triage change it, so always show the latest
   if (t === "tests") openTests(tab.split("/").slice(1));
+  if (t === "small" && prevTab !== "small") window.drawSmall?.();
+  if (t === "cirro") window.drawCirro?.();
   if (t0 === "approve") { sessionStorage.setItem("hub.focusReq", String(parts[1] || "").split("?")[0]); location.replace("#admin/requests"); return; }   // link from the approval email
   // My account / Admin console: redraw when the section changes (not on background refreshes, so typing is never interrupted)
   if (t === "settings" && (prevTab !== "settings" || NAV.consoleSec !== tab)) { NAV.consoleSec = tab; setTimeout(() => window.drawConsole?.(t0, parts[1])); }
@@ -1815,16 +1817,52 @@ function openModel(id) {
 }
 
 // ---------- advisor ----------
-$("#advise-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = $("#advise-btn"); btn.disabled = true; btn.textContent = "Thinking…";
+// Help me choose: example chips fill the box; "How often?" buttons set the monthly volume
+$$("#tab-choose .hc-ex [data-ex]").forEach((b) => b.addEventListener("click", () => { const t = $("#task"); t.value = b.dataset.ex; t.focus(); t.setSelectionRange(t.value.length, t.value.length); }));
+$$("#tab-choose [name=hc-vol]").forEach((r) => r.addEventListener("change", () => { $("#volume").value = r.value; }));
+$$("#tab-choose [name=hc-jev]").forEach((r) => r.addEventListener("change", () => { $("#use-jev").checked = r.value === "1"; }));
+async function runAdvisor(decider = null) {
+  const btn = $("#advise-btn"); btn.disabled = true; btn.textContent = decider ? "Asking the free model…" : "Thinking…";
   $("#advice").replaceChildren();
   try {
-    const r = await api("/api/advise", { task: $("#task").value, volume: Number($("#volume").value || 0), jev: $("#use-jev").checked });
+    const r = await api("/api/advise", { task: $("#task").value, volume: Number($("#volume").value || 0), jev: $("#use-jev").checked, decider });
     renderAdvice(r, r.history_id);
     loadHistory();
-  } finally { btn.disabled = false; btn.textContent = "Suggest a model"; }
-});
+    if (r.jev_failed) jevFailPopup(r);
+  } finally { btn.disabled = false; btn.textContent = "Find my model →"; }
+}
+$("#advise-form").addEventListener("submit", (e) => { e.preventDefault(); runAdvisor(); });
+
+/* When Jev (or the free stand-in) couldn't decide: say why in one line, and offer the three real ways forward. */
+function jevFailPopup(r) {
+  if (sessionStorage.getItem("hub.jevPopupOff") === "1") return;
+  $("#jev-fail")?.remove();
+  const f = r.jev_failed, admin = (typeof AUTH !== "undefined" ? AUTH : null)?.state?.user?.role === "admin";
+  const triedFree = !!r.decider_used, freeId = Object.keys(r.free_deciders || {})[0], freeName = (r.free_deciders || {})[freeId] || "a free decision model";
+  const why = f.reason === "no_credit" ? (triedFree ? "The free model was refused too: the OpenRouter account has no credit left, even for free models." : "The OpenRouter account Jev runs on has no credit left.")
+    : f.reason === "bad_key" ? "The key Jev uses was refused." : "Jev didn't answer just now.";
+  const close = () => dlg.close();
+  const opt = (icon, title, text, btn, primary) => el("div", { class: "jf-opt" + (primary ? " primary" : "") },
+    el("span", { class: "jf-ic", "aria-hidden": "true" }, icon), el("div", {}, el("b", {}, title), el("p", {}, text)), btn);
+  const off = el("label", { class: "jf-off" }, el("input", { type: "checkbox", onchange: (e) => sessionStorage.setItem("hub.jevPopupOff", e.target.checked ? "1" : "0") }), " Don't show this again in this visit");
+  const dlg = el("dialog", { id: "jev-fail", class: "jf", "aria-labelledby": "jf-t" },
+    el("button", { type: "button", class: "jf-x", "aria-label": "Close", onclick: close }, "✕"),
+    el("p", { class: "jf-k" }, triedFree ? "Free decision model unavailable" : "Jev couldn't decide this one"),
+    el("h3", { id: "jf-t" }, "Your answer below is marked “check”"),
+    el("p", { class: "jf-why" }, why, " ", r.router === "keywords" ? "So the job was matched by keywords instead." : "So an ordinary model picked the job instead, with no confidence score."),
+    el("div", { class: "jf-opts" },
+      !triedFree && freeId ? opt("🆓", `Use ${freeName}`, "A free decision model that passed every tier of our decision test. It also says how sure it is.",
+        el("button", { type: "button", class: "btn btn-primary", onclick: () => { close(); runAdvisor(freeId); } }, "Try it"), true) : null,
+      admin ? opt("🔑", "Add a Jev key", "Paste a Typesafe key and Jev runs on its own billing, not the OpenRouter credit.",
+          el("button", { type: "button", class: "btn btn-ghost", onclick: () => { close(); if (window.connectProvider) window.connectProvider("typesafe", () => runAdvisor()); else location.hash = "#admin/openrouter"; } }, "Add key"))
+        : opt("🔑", "Ask an admin for a Jev key", "An admin adds it once in Admin console → Model keys. Then Jev works for everyone.", null),
+      opt("✓", "Continue without Jev", "Keep the answer below. It's still the cheapest model that passed the job in our tests; just check the job is right.",
+        el("button", { type: "button", class: "btn btn-ghost", onclick: close }, "Keep this answer"))),
+    el("p", { class: "jf-foot" }, f.reason === "no_credit" ? "Adding credit at openrouter.ai → Settings → Credits also fixes it." : "", off));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+  dlg.addEventListener("close", () => dlg.remove());
+  document.body.append(dlg); dlg.showModal();
+}
 const TIERS = {
   confident: { head: "Use this model", cls: "ok", badge: "Jev is sure" },
   check: { head: "Probably this model: check the job matches", cls: "check", badge: "Check this" },
@@ -1919,7 +1957,7 @@ function jevCard(j, r) {
   return el("div", { class: "jv" },
     el("div", { class: "jv-who" },
       el("span", {}, "🧭 Job decided by ", el("b", {}, MODEL_NAME(j.model || "typesafe/jev-1.14")), " (decision model)"),
-      el("span", {}, "✍ Second opinion, prompt and tip by ", el("b", {}, MODEL_NAME(writerId(r)) || "the chat model")),
+      el("span", {}, "✍ Second opinion, prompt and tip by ", el("b", {}, r.offline || !writerId(r) || /^none/i.test(String(writerId(r))) ? "unavailable (the AI is off)" : (MODEL_NAME(writerId(r)) || "the chat model"))),
       el("span", {}, "📊 Recommended model picked from ", el("b", {}, "our benchmark"))),
     el("div", { class: "jv-head" },
       el("span", { class: "jv-icon", "aria-hidden": "true" }, "🧭"),
@@ -1993,39 +2031,17 @@ function renderAdvice(r, historyId, humanJobs) {
     el("p", { class: "small muted", style: "margin:0" }, `Advice by ${r.advisor_model} in ${r.seconds}s${r.advisor_cost_usd != null ? `, cost ${money(r.advisor_cost_usd, 5)}` : ""}.`)));
 }
 
-// ---------- cost ----------
+// ---------- cost (the calculator itself lives in costcalc.js) ----------
 function fillSelects() {
-  const used = state.models.filter((m) => m.usage);
-  $("#cost-from").replaceChildren(el("option", { value: "" }, "Type my own numbers"),
-    ...used.map((m) => el("option", { value: m.id }, `${m.id} (avg ${int(m.usage.avg_in_tokens)} in / ${int(m.usage.avg_out_tokens)} out)`)));
   const all = state.models.map((m) => m.id).sort();
   const cur = $("#n-model").value;
   $("#n-model").replaceChildren(...all.map((id) => el("option", { value: id }, id)));
   if (cur) $("#n-model").value = cur;
   const lanes = (state.overview?.lanes || []).map((l) => l.label);
   $("#n-lane").replaceChildren(...[...lanes, "Other real work"].map((l) => el("option", { value: l }, l)));
-  renderCost();
+  window.drawCost?.();
 }
-function costFor(m) {
-  if (m.usage) {
-    $("#cost-from").value = m.id;
-    $("#c-req").value = m.usage.requests; $("#c-in").value = m.usage.avg_in_tokens; $("#c-out").value = m.usage.avg_out_tokens;
-  }
-  renderCost();
-}
-$("#cost-from").addEventListener("change", (e) => { const m = state.models.find((x) => x.id === e.target.value); if (m) costFor(m); });
-["#c-req", "#c-in", "#c-out"].forEach((s) => $(s).addEventListener("input", renderCost));
-function renderCost() {
-  const n = Number($("#c-req").value || 0), i = Number($("#c-in").value || 0), o = Number($("#c-out").value || 0);
-  const from = $("#cost-from").value;
-  const rows = state.models.filter((m) => m.in_per_m != null && m.out_per_m != null && (m.in_per_m > 0 || m.out_per_m > 0))
-    .map((m) => ({ m, cost: n * (i * m.in_per_m + o * m.out_per_m) / 1e6 })).sort((a, b) => a.cost - b.cost);
-  $("#cost-table tbody").replaceChildren(...rows.map(({ m, cost }) => el("tr", {},
-    el("td", {}, el("a", { href: "#models", onclick: (e) => { e.preventDefault(); openModel(m.id); } }, m.id), m.id === from ? " (current)" : ""),
-    el("td", { class: "num" }, "$" + m.in_per_m), el("td", { class: "num" }, "$" + m.out_per_m),
-    el("td", { class: "num" }, money(cost, 2)),
-    el("td", {}, m.benchmarked ? (m.passes.length ? `Passed ${m.passes.length} jobs` : "Passed none") : "Not tested"))));
-}
+function costFor(m) { window.costPreset?.(m); }
 
 // ---------- notes ----------
 let stars = 0;
@@ -2090,18 +2106,25 @@ function delBtn(onConfirm) {
   return b;
 }
 async function loadHistory() {
-  const h = await api("/api/history");
-  $("#history-clear").hidden = !h.length;
+  const raw = await api("/api/history");
+  // the same question asked again shows once, newest first, with how many times it was asked
+  const seen = new Map();
+  for (const x of [...raw].reverse()) { const k = (x.task || "").trim().toLowerCase(); if (seen.has(k)) seen.get(k).times++; else seen.set(k, { ...x, times: 1, ids: [] }); seen.get(k).ids.push(x.id); }
+  const h = [...seen.values()].reverse();
+  $("#history-clear").hidden = !raw.length;
+  const hc = $("#hc-hcount"); if (hc) hc.textContent = raw.length ? `(${h.length})` : "";
   $("#history").replaceChildren(...(h.length ? [...h].reverse().map((x) => el("div", { class: "note" },
-    el("div", { class: "h" }, el("span", {}, `${x.at.slice(0, 16).replace("T", " ")}${x.jev ? ` · via ${MODEL_NAME(x.result?.jev?.model || "typesafe/jev-1.14").replace(/ \(.*\)$/, "")}` : ""}`),
+    el("div", { class: "h" }, el("span", {}, `${x.at.slice(0, 16).replace("T", " ")}${x.times > 1 ? ` · asked ×${x.times}` : ""}${x.jev ? ` · via ${MODEL_NAME(x.result?.jev?.model || "typesafe/jev-1.14").replace(/ \(.*\)$/, "")}` : ""}`),
       el("span", {}, x.blocked ? "Blocked" : `${x.job} · ${x.model ? short(x.model) : "no model"}${x.monthly_usd != null ? " · " + money(x.monthly_usd, 2) + "/month" : ""}`)),
     el("p", { style: "margin:6px 0" }, x.task),
     x.human_jobs ? el("p", { class: "small pass", style: "margin:0 0 6px" }, "Right job (person): " + x.human_jobs.map(laneLabel).join(" + ")) : null,
     el("div", { class: "links" },
       x.result && !x.blocked ? el("button", { class: "btn btn-ghost btn-small", type: "button", onclick: () => {
         $("#task").value = x.task; $("#volume").value = x.volume ?? 1000; $("#use-jev").checked = !!x.jev; renderAdvice(x.result, x.id, x.human_jobs);
+        const jr = $(`#tab-choose [name=hc-jev][value="${x.jev ? 1 : 0}"]`); if (jr) jr.checked = true;
+        const vr = [...$$("#tab-choose [name=hc-vol]")].sort((a, b) => Math.abs(Math.log10(+a.value) - Math.log10(+$("#volume").value || 1)) - Math.abs(Math.log10(+b.value) - Math.log10(+$("#volume").value || 1)))[0]; if (vr) vr.checked = true;
         $("#advice").scrollIntoView({ behavior: "smooth", block: "start" }); } }, "Show answer again") : null,
-      delBtn(async () => { await api("/api/history/delete", { ids: [x.id] }); await loadHistory(); })))) :
+      delBtn(async () => { await api("/api/history/delete", { ids: x.ids || [x.id] }); await loadHistory(); })))) :
     [el("p", { class: "muted" }, "No questions yet.")]));
 }
 $("#history-clear").addEventListener("click", (() => {
@@ -2501,7 +2524,7 @@ Promise.resolve().then(async () => { const st = await loadAuth(); if (!st || st.
   ];
 
   // ---- sounds: synthesised with Web Audio, no files ----
-  let ac = null, pending = null;
+  let ac = null, pending = [];   // sounds waiting for the first click: ALL of them play, in order
   const ctx = () => (ac ||= new (window.AudioContext || window.webkitAudioContext)());
   function tone(notes, type = "sine", vol = 0.08) {
     if (muted) return;
@@ -2517,7 +2540,7 @@ Promise.resolve().then(async () => { const st = await loadAuth(); if (!st || st.
     };
     try {
       if (ctx().state === "running") run();
-      else { pending = run; ctx().resume().then(() => { if (ctx().state === "running" && pending) { pending(); pending = null; } }).catch(() => {}); }
+      else { pending.push(run); ctx().resume().then(() => { if (ctx().state === "running") flush(); }).catch(() => {}); }
     } catch {}
   }
   const SND = {
@@ -2525,9 +2548,14 @@ Promise.resolve().then(async () => { const st = await loadAuth(); if (!st || st.
     send: () => tone([[520, 0, .08], [780, .05, .12]], "triangle", .06),
     reply: () => tone([[990, 0, .12], [740, .09, .2]], "sine", .06),
     mic: () => tone([[880, 0, .1]], "sine", .05),
+    // page tips (not Champ): a low, soft two-note "bloop" so it never sounds like Champ's rising chime
+    tip: () => tone([[392, 0, .14], [523, .1, .22]], "triangle", .07),
   };
-  // browsers block sound until the first click/tap; play the greeting chime then if it was blocked on load
-  ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { if (pending && ac) ac.resume().then(() => { pending?.(); pending = null; }); }, { once: true, capture: true }));
+  window.hubSound = SND;   // other pages reuse Champ's chimes (and its mute switch)
+  // play every waiting sound, spaced out so two chimes never land on top of each other
+  function flush() { const q = pending.splice(0); q.forEach((fn, i) => setTimeout(fn, i * 650)); }
+  // browsers block sound until the first click/tap; play the waiting chimes then
+  ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, () => { if (pending.length && ac) ac.resume().then(flush); }, { once: true, capture: true }));
 
   // ---- UI ----
   const log = el("div", { class: "champ-log", role: "log", "aria-live": "polite" });
@@ -2691,6 +2719,7 @@ Promise.resolve().then(async () => { const st = await loadAuth(); if (!st || st.
   const SECTION_TAB = { choose: "#choose", cost: "#cost", decision: "#jev" };
   function go(a) {
     if (a.model && !SECTION_SEL[a.section]) { location.hash = "#models"; setTimeout(() => openModel(a.model), 120); return; }
+    if (a.section === "hot") { location.hash = "#models"; setTimeout(() => document.getElementById("ml-newpill")?.click(), 300); return; }
     if (SECTION_TAB[a.section]) { location.hash = SECTION_TAB[a.section]; return; }
     if (location.hash && location.hash !== "#overview") location.hash = "#overview";
     setTimeout(() => {

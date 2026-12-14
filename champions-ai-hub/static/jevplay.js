@@ -81,7 +81,7 @@
         /budget|refused|testing key/i.test(e.message) ? el("small", {}, (typeof AUTH !== "undefined" ? AUTH : null)?.state?.user?.role === "admin" ? "Fix: press “Connect a Jev key” in the Status box above, or raise the test key's limit on OpenRouter." : "Ask a hub admin to raise the test budget or add a Typesafe key.") : null)); drawStatus(); }
     btn.disabled = false; btn.textContent = "Ask Jev →";
   }
-  const load = (p) => { state.value = p.state; fill(qbox, p.questions.map(qRow)); fill(out, el("p", { class: "jp-empty" }, "> waiting for a question_")); };
+  const load = (p) => { state.value = p.state; fill(qbox, p.questions.map(qRow)); fill(out, el("p", { class: "jp-empty" }, "> waiting for a question")); };
   async function loadHist() {
     const h = await api("/api/jev/play/history").catch(() => []);
     fill(hist, h.length ? h.slice(0, 6).map((x) => el("button", { class: "jp-h", type: "button", onclick: () => {
@@ -97,7 +97,7 @@
     const line = st.via === "typesafe" ? el("span", { class: "jp-ok" }, "● Running on your Typesafe key")
       : st.via === "none" ? el("span", { class: "jp-bad" }, "● No key set up")
       : blocked ? el("span", { class: "jp-bad" }, `● OpenRouter test budget used up until ${String(b.resets_at || "").slice(0, 10) || "the reset"}`)
-      : el("span", { class: "jp-ok" }, `● OpenRouter test budget${b.left != null ? `: $${(+b.left).toFixed(2)} left this week` : ""}`);
+      : el("span", { class: "jp-ok" }, `● OpenRouter test budget${b.left != null && isFinite(+b.left) ? `: $${(+b.left).toFixed(2)} left this week` : ""}`);
     const add = admin && st.via !== "typesafe" ? el("div", { class: "jp-addkey" },
         el("button", { class: "jp-btn ghost", type: "button", onclick: () => window.connectProvider?.("typesafe", () => drawStatus()) }, "Connect a Jev key"),
         el("small", {}, "Have a Typesafe key? Jev then runs on its own billing, not the OpenRouter test budget."))
@@ -114,7 +114,7 @@
       el("div", { class: "jp-frame" },
         el("header", { class: "jp-head" },
           el("div", { class: "jp-tag" }, "JEV.PLAYGROUND"),
-          el("h3", {}, "Ask Jev", el("br"), "about any text"),
+          el("h3", {}, "Ask Jev", el("br"), el("span", { class: "jp-hl" }, "about any text")),
           el("div", { class: "jp-cols" },
             el("div", {}, el("small", {}, "Not chat"), el("p", {}, "Jev doesn't write text. It answers typed questions with probabilities and says how sure it is.")),
             el("div", {}, el("small", {}, "Three answer types"), el("p", {}, "Yes / no · Pick one · Score. Low confidence means a person should look.")),

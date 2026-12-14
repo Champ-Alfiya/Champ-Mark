@@ -1,6 +1,6 @@
 /** Help me choose: advise() with guardrails, the chat advisor + Jev routing, recommendations and the history file;
  *  plus history labels/deletes and model feedback. Ported from server.py. */
-import { ADVISOR_MODEL, JEV_MODEL, LANES, OR, OR_SITE, TEST_KEY_FILE } from "../config";
+import { ADVISOR_MODEL, JEV_MODEL, LANES, OR, OR_SITE, TEST_KEY_FILE, TYPESAFE_KEY_FILE } from "../config";
 import { keyFrom, nowIso } from "../lib/io";
 import { pyRound } from "../lib/py";
 import { post } from "../routes";
@@ -13,6 +13,7 @@ import {
   addPy, appendJsonlPy, attrError, cpSlice, errStr, F, get, httpJsonPy, isDict, isF, type J, jsonlDelete, jsonlUpdate, loadsLoose, num, or,
   pround, pyFloatOf, pyHandler, pyIntOf, pyIter, pyMax, pyMin, pyStr, send, strCut, sumPy, truthy, uuid12,
 } from "./pyhelp";
+import { chatBody, chatTarget, jevKey, keySource, testKey } from "../auth/userkeys";
 
 // ------------------------------------------------------------------ recommendations
 function allRounders(bench: Record<string, J>): string[] {
@@ -66,10 +67,11 @@ function generalRec(bench: Record<string, J>, vol: number, why: string) {
 
 // ------------------------------------------------------------------ the models
 /** Ask the chat advisor for JSON; thinking shares the budget, so retry once with more room if it was cut off. */
-async function chatJson(key: string, prompt: string): Promise<[J, unknown, unknown]> {
+async function chatJson(_key: string, prompt: string): Promise<[J, unknown, unknown]> {
+  const ct = chatTarget(ADVISOR_MODEL);
   for (const maxTokens of [2500, 5000]) {
-    const r = await httpJsonPy(`${OR}/chat/completions`, key, { model: ADVISOR_MODEL, temperature: 0, max_tokens: maxTokens,
-      messages: [{ role: "user", content: prompt }], usage: { include: true } }, 120);
+    const r = await httpJsonPy(ct.url, ct.key, chatBody(ct, { model: ADVISOR_MODEL, temperature: 0, max_tokens: maxTokens,
+      messages: [{ role: "user", content: prompt }], usage: { include: true } }), 120);
     const ch = (or(get(r, "choices"), [{}]) as J[])[0];
     const text = or(get(or(get(ch, "message"), {}), "content"), "");
     const m = typeof text === "string" ? pyRe("\\{.*\\}", { s: true }).exec(text) : null;
@@ -91,19 +93,30 @@ export function dmIdentity(r: J, asked: string) {
   return { model: got, provider: get(r, "provider"), gen_id: get(r, "id") };
 }
 
-async function jevRoute(key: string, task: string): Promise<J> {
+/** Free decision models that passed every tier of our decision benchmark: used when Jev can't run. */
+export const FREE_DECIDERS: Record<string, string> = {
+  "perplexity/pplx-decider-flash-v1.3:free": "Decider V1.3 Flash (free)",
+  "perplexity/pplx-decider-v1.3:free": "Decider V1.3 (free)",
+};
+const TS_URL = (process.env.TYPESAFE_SITE ?? "https://api.typesafe.ai").replace(/\/$/, "") + "/v1/systemone";
+
+async function jevRoute(key: string, task: string, model: string = JEV_MODEL): Promise<J> {
+  // Jev with a Typesafe key goes straight to Typesafe (own billing); everything else goes through OpenRouter.
+  const tsKey = model === JEV_MODEL ? jevKey() : null;
   const criteria: J = Object.fromEntries(Object.entries(LANES).map(([k, v]) => [k, v.about]));
   criteria.OTHER = "A clear task, but none of these jobs is close to it.";
   criteria.REVIEW = "Too vague to place, or it clearly needs two or more of these jobs.";
   const t0 = Date.now();
-  const r = await httpJsonPy(OR_SITE + "/api/alpha/decisions", key, {
-    model: JEV_MODEL,
+  const r = await httpJsonPy(tsKey ? TS_URL : OR_SITE + "/api/alpha/decisions", tsKey ?? key, {
+    model: tsKey ? "jev-latest" : model,
     state: { company: "B2B data company: business contacts, company data, healthcare provider data (doctors, hospitals, NPI, claims)", task },
     questions: {
       job: { type: "choice", instructions: "Which tested job is closest to this task?", criteria },
       multi: { type: "noul", instructions: "Does this task clearly need two or more different jobs from the list " +
         "(for example, collecting data and then writing emails)?" } } }, 60);
-  const who = dmIdentity(r, JEV_MODEL);
+  let who: J;
+  if (tsKey) { const got = pyStr(or(get(r, "model"), "")); if (!got.includes("jev")) throw new Error(`ID mismatch: asked Jev, answered by ${got || "unknown"}`); who = { model: got, provider: "Typesafe", gen_id: get(r, "id") }; }
+  else who = dmIdentity(r, model);
   const ans = or(get(r, "answers"), {});
   const a = isDict(ans) ? get(ans, "job") : (pyIter(ans) as J[]).find((x) => get(x, "key") === "job" || get(x, "type") === "choice") ?? null;
   if (!truthy(a) || get(a, "type") === "refusal" || !truthy(get(a, "choice"))) throw new Error("Jev declined to answer");
@@ -115,7 +128,7 @@ async function jevRoute(key: string, task: string): Promise<J> {
   for (const [k, v] of Object.entries(or(get(a, "probabilities"), {}) as J)) probs[k.toUpperCase()] = F(pyRound(pyFloatOf(v), 3));
   return { choice: choice.toUpperCase(), confidence: F(pyFloatOf(or(get(a, "confidence"), 0))), probabilities: probs,
     multi, cost: get(or(get(r, "usage"), {}), "cost"), model: who.model, provider: who.provider,
-    gen_id: who.gen_id, asked: JEV_MODEL, seconds: F(pyRound((Date.now() - t0) / 1000, 2)) };
+    gen_id: who.gen_id, asked: model, via: tsKey ? "typesafe" : "openrouter", seconds: F(pyRound((Date.now() - t0) / 1000, 2)) };
 }
 
 /** Review policy (workshop's illustrative tiers). Code decides; Jev's confidence only says how concentrated its answer was. */
@@ -157,8 +170,25 @@ function routeDecision(jev: J | null, chatChoice: string | null, chatConf: numbe
   return { tier: "review", jobs: [], second: null, router: "chat", why: "Not sure which job this is. Add detail or pick the job yourself." };
 }
 
+/** Fallback job matcher when no AI is reachable: whole-word keywords per tested job. */
+function keywordLane(task: string): string | null {
+  const q = task.toLowerCase(), W = (re: RegExp) => re.test(q);
+  const order: [string, RegExp][] = [
+    ["VIDEO", /\b(videos?|storyboards?|scripts? for (a )?video|reels?|shorts?)\b/],
+    ["SCRAPER", /\b(scrap\w*|crawl\w*|websites?|web ?pages?|pull (facts|data) from|extract from (a )?site)\b/],
+    ["SDR", /\b(e-?mails?|outreach|prospects?|cold|pitch\w*|follow-?ups?|replies|reply|sales|sdr|leads? qualif\w*)\b/],
+    ["PARSER", /\b(clean\w*|normali[sz]\w*|job titles?|titles?|tag\w*|classif\w*|dedup\w*|duplicates?|signatures?|industr(y|ies)|specialt(y|ies))\b/],
+    ["REASONING", /\b(maths?|calculat\w*|pricing|discounts?|tax|gst|ltv|cac|revenue|forecast\w*|numbers?)\b/],
+    ["RESEARCH", /\b(research\w*|summari[sz]\w*|briefs?|sources?|reports?|documents?)\b/],
+    ["DECISION", /\b(decid\w*|decision|choose between|architecture|batch|real-?time|which (database|tool|vendor))\b/],
+  ];
+  for (const [lane, re] of order) if (lane in LANES && W(re)) return lane;
+  return null;
+}
+
 // ------------------------------------------------------------------ advise
-export async function advise(taskIn: unknown, volume: unknown, useJev: boolean): Promise<J> {
+export async function advise(taskIn: unknown, volume: unknown, useJev: boolean, deciderIn: unknown = null): Promise<J> {
+  const decider = typeof deciderIn === "string" && deciderIn in FREE_DECIDERS ? deciderIn : null;
   if (truthy(taskIn) && typeof taskIn !== "string") throw attrError(taskIn, "strip");
   const task = cpSlice(pyStrip((or(taskIn, "") as string)), 0, 2000);
   if (cpLen(task) < 8) return { error: "Describe the task in a sentence or two." };
@@ -174,24 +204,37 @@ export async function advise(taskIn: unknown, volume: unknown, useJev: boolean):
     'Output only JSON: {"choice": "<job id>", "confidence": <0 to 1>, "second": "<job id or null>", ' +
     '"reason": "<one short sentence>", "starter_prompt": "<a reusable prompt template for this task, under 70 words, ' +
     'asking for JSON output where that fits>", "tips": "<one practical tip for doing this task with an AI model>"}';
-  const k = keyFrom(TEST_KEY_FILE, "OPENROUTER_API_KEY");
-  if (!k) return { error: "No testing key found, so the advisor can't run." };
+  const k = testKey() ?? "";
+  if (!k && !chatTarget(ADVISOR_MODEL).key) return { error: "No testing key found, so the advisor can't run." };
   const t0 = Date.now();
   // Jev makes the decision; the chat model writes the starter prompt. They run at the same time.
   const res: J = {};
   const runChat = async () => { try { res.chat = await chatJson(k, prompt); } catch (e) { res.chat_error = cpSlice(errStr(e), 0, 150); } };
-  const runJev = async () => { try { res.jev = await jevRoute(k, task); } catch (e) { res.jev = { error: cpSlice(errStr(e), 0, 160) }; } };
-  await Promise.all([runChat(), ...(useJev ? [runJev()] : [])]);
+  const runJev = async () => { try { res.jev = await jevRoute(k, task, decider ?? JEV_MODEL); } catch (e) { res.jev = { error: cpSlice(errStr(e), 0, 160) }; } };
+  await Promise.all([runChat(), ...(useJev || decider ? [runJev()] : [])]);
   const jev: J | null = res.jev ?? null;
   const jevOk = !!jev && "choice" in jev;
-  if (!("chat" in res) && !jevOk) return { error: `The advisor call failed: ${res.chat_error ?? "no answer"}` };
+  // Both AIs unavailable (e.g. no OpenRouter credit): match the job by keywords and still recommend from our benchmark.
+  const offline = !("chat" in res) && !jevOk;
+  const why0 = /402|payment required|insufficient credit/i.test(`${res.chat_error ?? ""} ${jev?.error ?? ""}`)
+    ? "The AI is off: the OpenRouter account has no credit left." : "The AI couldn't be reached just now.";
   const [parsed, usedModel, cost0] = (res.chat ?? [{}, null, 0]) as [J, unknown, unknown];
   let cost: unknown = cost0;
   const rawChoice = get(parsed, "choice");
   const chatChoice = pyStr(or(rawChoice, "")).toUpperCase() || null;
   let chatConf: number;
   try { chatConf = pyMax(0.0, pyMin(1.0, pyFloatOf(or(get(parsed, "confidence"), 0)))); } catch { chatConf = 0.0; }
-  const d = routeDecision(jev, chatChoice, chatConf);
+  let d: J;
+  if (offline) {
+    const lane = keywordLane(task);
+    d = lane ? { tier: "check", jobs: [lane], second: null, router: "keywords", why: `${why0} Matched to ${L_[lane]!.label} by keywords, so check the job fits.` }
+      : { tier: "review", jobs: [], second: null, router: "keywords", why: `${why0} No keyword matched a tested job; pick the job yourself or add detail.` };
+  } else d = routeDecision(jev, chatChoice, chatConf);
+  if (decider && jevOk) d.why = String(d.why).replace(/\bJev\b/g, FREE_DECIDERS[decider]!);
+  // why the decision model didn't answer, so the page can offer a fix
+  const jevErr = (useJev || decider) && !jevOk ? String(jev?.error ?? "no answer") : null;
+  const jevFailed = jevErr ? { asked: decider ?? JEV_MODEL, error: jevErr,
+    reason: /402|payment required|insufficient credit/i.test(jevErr) ? "no_credit" : /401|403|unauthor|forbidden/i.test(jevErr) ? "bad_key" : "unavailable" } : null;
   const vol = pyMax(0, pyIntOf(or(volume, 0)));
   let recs = (d.jobs as string[]).map((j) => laneRec(bench, j, vol)).filter((r): r is NonNullable<typeof r> => !!r) as J[];
   if (d.tier === "untested") {
@@ -216,7 +259,9 @@ export async function advise(taskIn: unknown, volume: unknown, useJev: boolean):
     monthly_total_usd: recs.length ? pround(sumPy(recs.map((r) => or(r.monthly_usd, 0))), 2) : null,
     cautions, chat_choice: chatChoice,
     starter_prompt: strCut(or(get(parsed, "starter_prompt"), ""), 700), tips: strCut(or(get(parsed, "tips"), ""), 300),
-    advisor_model: jevOk ? `${JEV_MODEL} (decision) + ${pyStr(usedModel)} (prompt)` : (truthy(usedModel) ? usedModel : "none"),
+    advisor_model: offline ? "none: the AI is off, matched by keywords" : jevOk ? `${JEV_MODEL} (decision) + ${pyStr(usedModel)} (prompt)` : (truthy(usedModel) ? usedModel : "none"),
+    offline, jev_failed: jevFailed, decider_used: decider, free_deciders: FREE_DECIDERS,
+    has_jev_key: !!jevKey(), key_source: keySource(),
     advisor_cost_usd: cost, jev, seconds: F(pyRound((Date.now() - t0) / 1000, 1)),
     jobs_all: Object.fromEntries(Object.entries(LANES).map(([kk, v]) => [kk, v.label])) };
 }
@@ -225,7 +270,7 @@ export async function advise(taskIn: unknown, volume: unknown, useJev: boolean):
 const JOB_OK = (j: unknown) => (typeof j === "string" && (j in LANES || j === "OTHER"));
 
 post("/api/advise", pyHandler(async (_c, d: J) => {
-  const r = await advise(get(d, "task"), get(d, "volume"), truthy(get(d, "jev")));
+  const r = await advise(get(d, "task"), get(d, "volume"), truthy(get(d, "jev")), get(d, "decider"));
   if (!truthy(get(r, "error"))) {
     const rec = or(get(r, "recommendation"), {}) as J;
     const row = { id: uuid12(), at: nowIso(),

@@ -11,6 +11,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/app.css">
 <link rel="stylesheet" href="/refined.css">
+<link rel="stylesheet" href="/small.css">
+<link rel="stylesheet" href="/cirro.css">
+<link rel="stylesheet" href="/costcalc.css">
+<link rel="stylesheet" href="/testsfx.css">
+<link rel="stylesheet" href="/jevtab.css">
+<link rel="stylesheet" href="/modelsmkt.css">
+<link rel="stylesheet" href="/choose.css">
 <link rel="stylesheet" href="/console.css">
 </head>
 <body>
@@ -22,12 +29,14 @@
     </a>
     <nav class="tabs" aria-label="Sections">
       <a href="#overview" data-tab="overview">Overview</a>
-      <a href="#models" data-tab="models">Models</a>
       <a href="#choose" data-tab="choose">Help me choose</a>
       <a href="#jev" data-tab="jev">Decision models</a>
+      <a href="#cirrologix" data-tab="cirro">Cirrologix</a>
+      <a href="#multimodal" data-tab="small">Multimodal</a>
+      <a href="#models" data-tab="models">Models</a>
       <a href="#tests" data-tab="tests">Tests</a>
-      <a href="#cost" data-tab="cost">Cost calculator</a>
       <a href="#notes" data-tab="notes">Team notes</a>
+      <a href="#cost" data-tab="cost" class="tab-ico" aria-label="Cost calculator" title="Cost calculator"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></a>
     </nav>
     <div class="sync">
       <span class="sync-live" aria-hidden="true"></span>
@@ -51,7 +60,6 @@
           <a href="#lb" data-ch="lb">Leaderboard</a>
           <a href="#quant-card" data-ch="quant-card">Save on providers</a>
           <a href="#spend" data-ch="spend">Our spend</a>
-          <a href="#bench-requests" data-ch="bench-requests">Models to test</a>
         </nav>
         <section class="card tb" id="market" aria-labelledby="mk-title">
           <div class="tb-head">
@@ -120,11 +128,7 @@
         <details class="small" hidden><summary>Show as a table</summary><div id="rank-team-table" class="table-wrap"></div></details>
         </div></div>
       </section>
-      <section class="card stack-sm" id="bench-requests" aria-labelledby="tq-title">
-        <div class="section-head"><div><h2 id="tq-title" style="margin:0">New models worth testing</h2>
-          <p class="small muted" style="margin:4px 0 0">New releases from major AI labs, models climbing the world rankings, newer versions of models we pay for, and the watchlist, ranked by how relevant they are to us. Test one, or the top 8, on our jobs.</p></div></div>
-        <div id="bench-queue" class="bq"></div>
-      </section>
+
     </div>
   </section>
 
@@ -144,48 +148,87 @@
       </div>
       <div id="model-summary"></div>
       <div class="models" id="models"></div>
+      <section class="card stack-sm ml-new" id="bench-requests" aria-labelledby="tq-title">
+        <div class="section-head"><div><h2 id="tq-title" style="margin:0">New models worth testing</h2>
+          <p class="small muted" style="margin:4px 0 0">New releases from major AI labs, models climbing the world rankings, newer versions of models we pay for, and the watchlist, ranked by how relevant they are to us. Test one, or the top 8, on our jobs.</p></div></div>
+        <div id="bench-queue" class="bq"></div>
+      </section>
     </div>
   </section>
 
   <!-- CHOOSE -->
   <section id="tab-choose" class="tab" hidden>
-    <div class="wrap narrow stack">
-      <div class="section-head"><h2>Help me choose a model</h2></div>
-      <p class="lede">Describe the job in a sentence or two. Jev decides which benchmarked job it is and says how sure it is; the hub then recommends the best-value tested model. When Jev isn't sure, or the task needs two jobs, it says so instead of guessing. You decide.</p>
-      <div class="who-uses" id="who-uses" aria-label="Models used on this page">
-        <div><span class="wu-k">🧭 Decides the job</span><b class="m-jev">Jev 1.14</b><code class="m-jev-id">typesafe/jev-1.14</code><small class="m-jev-build"></small></div>
-        <div><span class="wu-k">✍ Second opinion + starter prompt</span><b class="m-adv">Claude Haiku 5.5</b><code class="m-adv-id">anthropic/claude-haiku-5.5</code></div>
-        <div><span class="wu-k">📊 Picks the model</span><b>Our benchmark</b><small>cheapest model that passed that job in every run · no AI</small></div>
-      </div>
-      <form id="advise-form" class="card stack-sm">
-        <label for="task">What do you need the model to do?</label>
-        <textarea id="task" class="input" rows="4" placeholder="Example: Read 5,000 hospital web pages a month and pull out the EHR system each one uses."></textarea>
-        <div class="row">
-          <div class="field">
-            <label for="volume">Roughly how many times a month?</label>
-            <input id="volume" class="input" type="number" min="0" step="100" value="1000">
-          </div>
-          <label class="check"><input id="use-jev" type="checkbox" checked> Let <b class="m-jev">Jev 1.14</b> decide the job (recommended: it says how sure it is)</label>
+    <div class="wrap narrow stack hc">
+      <div class="hc-head"><h2>What do you need AI to do?</h2>
+        <p>Describe it in plain words. We'll suggest the best-value model from our own tests.</p></div>
+      <form id="advise-form" class="hc-box">
+        <label for="task" class="sr-only">What do you need the model to do?</label>
+        <textarea id="task" class="hc-task" rows="3" placeholder="e.g. Write first cold emails to hospital IT managers"></textarea>
+        <div class="hc-ex" role="group" aria-label="Examples">
+          <span>Try:</span>
+          <button type="button" data-ex="Write first cold emails to prospects">✉️ Write sales emails</button>
+          <button type="button" data-ex="Pull company facts like size, industry and location from their websites">🌐 Pull facts from websites</button>
+          <button type="button" data-ex="Summarise long reports and documents into short briefs">📄 Summarise documents</button>
+          <button type="button" data-ex="Sort replies to our sales emails into interested, not now, unsubscribe">📥 Sort email replies</button>
+          <button type="button" data-ex="Clean up and standardise job titles in our contact list">🧹 Clean up job titles</button>
+          <button type="button" data-ex="Work out pricing with discounts and tax, and other business maths">🧮 Business maths</button>
         </div>
-        <button class="btn btn-primary" type="submit" id="advise-btn">Suggest a model</button>
-        <p class="muted small">Describe the job; don't paste real records, patient data or passwords. If you do, the advisor stops and sends nothing. Your description is sent to <b class="m-jev">Jev 1.14</b> and <b class="m-adv">Claude Haiku 5.5</b> on OpenRouter (Haiku writes the starter prompt).</p>
+        <div class="hc-row">
+          <div class="hc-vol" role="radiogroup" aria-label="How often a month">
+            <span>How often?</span>
+            <label><input type="radio" name="hc-vol" value="100"> ~100 / month</label>
+            <label><input type="radio" name="hc-vol" value="1000" checked> ~1,000</label>
+            <label><input type="radio" name="hc-vol" value="10000"> ~10,000</label>
+            <label><input type="radio" name="hc-vol" value="100000"> ~100,000</label>
+          </div>
+          <button class="btn btn-primary hc-go" type="submit" id="advise-btn">Find my model →</button>
+        </div>
+        <input id="volume" type="hidden" value="1000">
+        <input id="use-jev" type="checkbox" checked hidden>
+        <div class="hc-jev" role="radiogroup" aria-label="Who decides the job">
+          <span>Decide the job with</span>
+          <label><input type="radio" name="hc-jev" value="1" checked> 🧭 <b class="m-jev">Jev 1.14</b> <small>says how sure it is · recommended</small></label>
+          <label><input type="radio" name="hc-jev" value="0"> Without Jev <small>ordinary model only</small></label>
+        </div>
+        <p class="hc-who">🧭 <b class="m-jev">Jev 1.14</b> decides the job · ✍ <b class="m-adv">Claude Haiku 5.5</b> gives a second opinion and a starter prompt · 📊 our benchmark picks the model</p>
+        <details class="hc-how"><summary>How it works</summary>
+          <ol>
+            <li><b class="m-jev">Jev 1.14</b> works out which of our tested jobs this is, and says how sure it is. If it isn't sure, it says so instead of guessing.</li>
+            <li>Our benchmark picks the <b>cheapest model that passed that job every time</b>. No AI involved in this step.</li>
+            <li><b class="m-adv">Claude Haiku 5.5</b> gives a second opinion and writes a starter prompt you can copy.</li>
+          </ol>
+          <p class="muted small">Describe the job; don't paste real records, patient data or passwords. If you do, nothing is sent.</p>
+        </details>
       </form>
       <div id="advice"></div>
-      <div class="section-head" id="history-head"><h2>Your past questions</h2>
-        <button class="btn btn-ghost" type="button" id="history-clear">Clear all</button></div>
-      <p class="muted small">Every question is kept here so you can reopen its answer. Delete any you don't need. Questions that contained sensitive data are not saved.</p>
-      <div id="history" class="stack-sm"></div>
+      <details class="hc-hist"><summary>Your past questions <span id="hc-hcount" class="muted"></span></summary>
+        <div class="hc-histbar"><button class="btn btn-ghost btn-small" type="button" id="history-clear">Clear all</button></div>
+        <div id="history" class="stack-sm"></div>
+      </details>
     </div>
   </section>
 
   <!-- JEV -->
   <section id="tab-jev" class="tab" hidden>
     <div class="wrap stack">
-      <div class="section-head"><h2>Decision models (Jev and others)</h2><p class="muted" id="jev-at"></p></div>
-      <p class="lede">Jev is a decision model: it picks one option from a fixed list and says how sure it is. This hub uses it only for bounded decisions, with code and people deciding what happens next. Below: how it is used, how its live routing is doing against people's labels, how it compared with rules and ordinary models, and the mistakes worth a second look.</p>
+      <div class="section-head"><h2>Decision models</h2><p class="muted" id="jev-at" hidden></p></div>
       <div id="jev-play"></div>
       <div id="dm-planning"></div>
       <div id="jev-body" class="stack"></div>
+    </div>
+  </section>
+
+  <!-- CIRROLOGIX (Apex summaries you can trust) -->
+  <section id="tab-cirro" class="tab" hidden>
+    <div class="wrap stack">
+      <div id="cirro-body"></div>
+    </div>
+  </section>
+
+  <!-- MULTIMODAL (small & quantized models) -->
+  <section id="tab-small" class="tab" hidden>
+    <div class="wrap stack">
+      <div id="small-body"></div>
     </div>
   </section>
 
@@ -203,25 +246,7 @@
 
   <!-- COST -->
   <section id="tab-cost" class="tab" hidden>
-    <div class="wrap narrow stack">
-      <div class="section-head"><h2>Cost calculator</h2></div>
-      <p class="lede">Compare what a workload would cost per month on different models, using OpenRouter list prices. Pick a model the team already uses to start from its real average request size.</p>
-      <div class="card stack-sm">
-        <div class="row">
-          <div class="field grow"><label for="cost-from">Start from a team workload (optional)</label><select id="cost-from" class="input"></select></div>
-        </div>
-        <div class="row">
-          <div class="field"><label for="c-req">Requests a month</label><input id="c-req" class="input" type="number" min="0" value="10000"></div>
-          <div class="field"><label for="c-in">Input tokens each</label><input id="c-in" class="input" type="number" min="0" value="1500"></div>
-          <div class="field"><label for="c-out">Output tokens each</label><input id="c-out" class="input" type="number" min="0" value="300"></div>
-        </div>
-      </div>
-      <div class="table-wrap"><table class="table" id="cost-table">
-        <thead><tr><th>Model</th><th class="num">$ in / 1M</th><th class="num">$ out / 1M</th><th class="num">Monthly cost</th><th>Benchmark</th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <p class="muted small">Reasoning models also bill their "thinking" tokens as output, so real costs can be higher than this estimate.</p>
-    </div>
+    <div class="wrap stack"><div id="cost-body"></div></div>
   </section>
 
   <!-- NOTES -->
@@ -266,7 +291,7 @@
       <div><b>AI Model Hub</b><p class="small">Empowering Innovation. Building Resilience.</p></div>
     </div>
     <nav class="foot-col" aria-label="Footer: sections"><b>Hub</b>
-      <a href="#overview">Overview</a><a href="#models">Models</a><a href="#choose">Help me choose</a><a href="#jev">Decision models</a><a href="#cost">Cost calculator</a><a href="#notes">Team notes</a></nav>
+      <a href="#overview">Overview</a><a href="#models">Models</a><a href="#choose">Help me choose</a><a href="#jev">Decision models</a><a href="#cirrologix">Cirrologix</a><a href="#cost">Cost calculator</a><a href="#notes">Team notes</a></nav>
     <div class="foot-col"><b>Data</b>
       <a href="https://openrouter.ai/rankings" target="_blank" rel="noopener">OpenRouter rankings ↗</a>
       <a href="https://openrouter.ai/rankings/decisions" target="_blank" rel="noopener">Decision leaderboard ↗</a>
@@ -279,6 +304,12 @@
 </footer>
 <script src="/app.js"></script>
 <script src="/console.js"></script>
+<script src="/smallmodels.js"></script>
+<script src="/cirro.js"></script>
+<script src="/costcalc.js"></script>
+<script src="/testsfx.js"></script>
+<script src="/modelsmkt.js"></script>
+<script src="/headfx.js"></script>
 <script src="/jevplay.js"></script>
 </body>
 </html>

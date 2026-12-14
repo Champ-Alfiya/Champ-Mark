@@ -1,0 +1,57 @@
+/* ---------- Decision models page: one look for the whole page (black, dotted grid, Jev pink) ---------- */
+#tab-jev {
+  --jv-pink: #f386a1; --jv-pink-soft: rgba(243, 134, 161, .14);
+  /* the page's orange accents become Jev pink */
+  --orange: var(--jv-pink); --orange-deep: #e86f8f; --orange-bright: #ffb3c7; --peach: rgba(243,134,161,.08); --tint: rgba(243,134,161,.14);
+  --bg: #050505; --panel: #0c0c0c; --panel-2: #121212; --line: #232323; --ink: #ededed; --ink-soft: #cfcfcf; --muted: #9a9a9a;
+  position: relative; isolation: isolate; background: #050505; color: var(--ink); min-height: 100vh;
+}
+#tab-jev::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.3px); background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%); }
+#tab-jev::after { content: ""; position: fixed; z-index: -1; pointer-events: none; width: 55vw; height: 55vw; right: -18vw; top: -12vw; border-radius: 50%;
+  background: radial-gradient(circle, rgba(243,134,161,.16), transparent 65%); filter: blur(30px); animation: jv-drift 26s ease-in-out infinite alternate; }
+#tab-jev[hidden]::before, #tab-jev[hidden]::after { display: none; }
+@keyframes jv-drift { to { transform: translate(-10vw, 20vh) scale(1.15); } }
+#tab-jev .section-head h2 { color: #fff; }
+
+/* cards and sections */
+#tab-jev .card, #tab-jev #jev-body > section, #tab-jev #jev-body > div, #tab-jev #dm-planning > section, #tab-jev #dm-planning > div {
+  background: rgba(12, 12, 12, .88); border: 1px solid var(--line); border-radius: 18px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#tab-jev #jev-body > *, #tab-jev #dm-planning > * { animation: jv-rise .5s ease-out both; }
+#tab-jev #jev-body > *:nth-child(2) { animation-delay: .06s; } #tab-jev #jev-body > *:nth-child(3) { animation-delay: .12s; } #tab-jev #jev-body > *:nth-child(4) { animation-delay: .18s; } #tab-jev #jev-body > *:nth-child(5) { animation-delay: .24s; }
+@keyframes jv-rise { from { opacity: 0; transform: translateY(14px); } }
+#tab-jev h3, #tab-jev h4 { color: #fff; }
+
+/* tables: quiet dark headers instead of solid orange bars */
+#tab-jev .table th, #tab-jev table th { background: #141414 !important; color: var(--jv-pink) !important; font-weight: 600; border-bottom: 1px solid var(--line); }
+#tab-jev .table td, #tab-jev table td { border-color: var(--line); }
+#tab-jev .table tbody tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+#tab-jev table tbody tr { transition: background .15s; }
+#tab-jev table tbody tr:hover td { background: rgba(243,134,161,.06); }
+#tab-jev .table-wrap { border-color: var(--line); border-radius: 14px; }
+
+/* badges, verdicts, chips, links */
+#tab-jev .bb-v.best b, #tab-jev .bb-v.best { color: var(--jv-pink); }
+#tab-jev .chip, #tab-jev .cx-chip { background: var(--panel-2); border-color: var(--line); color: var(--ink-soft); }
+#tab-jev .chip.on, #tab-jev .chip:hover { border-color: var(--jv-pink); background: var(--jv-pink-soft); color: #fff; }
+#tab-jev a { color: var(--jv-pink); }
+#tab-jev .btn-primary { background: var(--jv-pink); border-color: var(--jv-pink); color: #140509; }
+#tab-jev .btn-ghost { border-color: var(--line); color: var(--ink); }
+#tab-jev .btn-ghost:hover { border-color: var(--jv-pink); }
+#tab-jev .ok, #tab-jev td.ok { color: #4ade80; } #tab-jev .bad, #tab-jev td.bad { color: #ff6b81; }
+
+/* the row cards in the decision ranking lift on hover */
+#tab-jev .dm-row, #tab-jev .case, #tab-jev .bb-row { transition: transform .15s, border-color .2s, background .2s; }
+#tab-jev .dm-row:hover, #tab-jev .case:hover, #tab-jev .bb-row:hover { transform: translateY(-2px); border-color: rgba(243,134,161,.45); }
+#tab-jev details > summary { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { #tab-jev::after, #tab-jev #jev-body > *, #tab-jev #dm-planning > * { animation: none; } #tab-jev .dm-row:hover, #tab-jev .case:hover { transform: none; } }
+/* hard-coded orange on this page -> Jev pink */
+#tab-jev .dm-note { background: var(--jv-pink-soft); border-left-color: var(--jv-pink); }
+#tab-jev .dm-k.chat { background: var(--jv-pink-soft); }
+#tab-jev .jv-bar.on .meter i { background: var(--jv-pink); }
+#tab-jev .dm-acts .linkish:hover, #tab-jev .dm-ptr a { color: var(--jv-pink); }
+#tab-jev .bucket em { color: var(--orange-bright); background: var(--jv-pink-soft); }
+#tab-jev .cases .filters .chip.on { background: var(--jv-pink); color: #140509; }
+#tab-jev .case .chip.jev { border-color: var(--jv-pink); }

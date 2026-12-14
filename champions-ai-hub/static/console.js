@@ -51,14 +51,14 @@
 
   // ---------- areas and sections
   const ACCOUNT = [["profile", "Profile", "profile", "Your photo, name and work details."], ["security", "Security", "security", "Password and the devices you're signed in on."],
-    ["keys", "API keys", "keys", "Keys for scripts, other apps and AI assistants. Create, rename, revoke or delete them any time."],
+    ["keys", "API keys", "keys", "Connect the keys you already have: OpenRouter, Typesafe (Jev) or Google Gemini."],
     ["mcp", "MCP connector", "mcp", "Use the hub from Claude, Cursor, VS Code or any MCP app: ask which model to use, what it costs and how it did in our tests."],
     ["preferences", "Preferences", "prefs", "Where the hub opens and what it emails you about."], ["activity", "My activity", "activity", "Your own sign-ins, changes and recent use."]];
   const ADMIN = [["dashboard", "Dashboard", "dashboard", "The hub's people, access and usage at a glance."], ["requests", "Access requests", "inbox", "People asking to use the hub."],
     ["people", "People", "people", "Everyone with an account: roles, access and usage."], ["usage", "Usage", "usage", "How the hub is used across the team."],
     ["security", "Security checks", "shield", "Automatic checks on accounts, keys and settings, with an access review and a report you can download."],
     ["integrations", "Integrations", "plug", "Who uses the hub through API keys and AI apps (MCP), how much, and which tools they may use."],
-    ["allkeys", "All API keys", "allkeys", "Every API key in the hub, whoever made it."], ["openrouter", "Model keys", "openrouter", "The company keys that pay for model calls: OpenRouter, and Typesafe for Jev. Add a key you already have, check it, or remove it."],
+    ["allkeys", "All API keys", "allkeys", "Every key in the hub, whoever added it: connected AI keys and connector keys. Updates by itself."], ["openrouter", "Model keys", "openrouter", "The company keys that pay for model calls: OpenRouter, and Typesafe for Jev. Add a key you already have, check it, or remove it."],
     ["email", "Email", "mail", "Where requests are sent and the mailbox the hub sends from."], ["policy", "Access policy", "policy", "Who can ask for access, auto-approved domains and how long sign-ins last."],
     ["audit", "Audit log", "audit", "Every sign-in and change, searchable and exportable."]];
 
@@ -141,7 +141,34 @@
 
     "account/keys": async (me) => keysSection(me, false),
     "account/mcp": async () => mcpSection(),
-    "admin/allkeys": async (me) => keysSection(me, true),
+    "admin/allkeys": async (me) => {
+      // live: redraws itself every 15 s while this page is open and the tab is visible
+      clearInterval(window.__akTimer);
+      const box = el("div", { class: "cx-akbox" }), stamp = el("span", {}, "Live");
+      const PROV_ICON = { openrouter: "OR", typesafe: "J", gemini: "G" };
+      const aiKeys = async () => {
+        const rows = await api("/api/admin/provider-keys").catch(() => []);
+        const list = el("div", { class: "cx-list" }, rows.length ? rows.map((r) => el("div", { class: "cx-item key" },
+          el("div", { class: "cx-dev cx-akrow" }, el("span", { class: "cx-provlogo sm " + r.provider, "aria-hidden": "true" }, PROV_ICON[r.provider] || "?"),
+            el("div", {}, el("b", {}, r.name, el("span", { class: "cx-chip " + (r.ok === false ? "bad" : "ok") }, r.ok === false ? "Not working" : "Connected")),
+              el("small", {}, `${r.masked} · ${r.owner.name}${r.model ? ` · uses ${r.model}` : ""} · added ${when(r.added)} · ${r.used ? "last used " + ago2(r.used) : "never used"}`))),
+          el("div", { class: "cx-row" }, el("button", { class: "cx-btn ghost sm danger", type: "button", onclick: async () => {
+            if (!(await confirmBox(`Remove ${r.owner.name}'s ${r.name} key?`, "Their requests go back to the shared testing key. They can connect it again.", "Remove", true))) return;
+            if (await run(() => post("/api/admin/provider-keys/remove", { user_id: r.user_id, provider: r.provider }), "Key removed.")) draw(); } }, "Remove"))))
+          : el("p", { class: "cx-muted" }, "Nobody has connected their own AI key yet. People do it in My account → API keys."));
+        return card(`Connected AI keys (${rows.length})`, "OpenRouter, Typesafe (Jev) and Gemini keys people connected for their own requests. Never shown in full.", list);
+      };
+      const draw = async () => {
+        if (document.querySelector("dialog[open], .cx-confirm")) return;   // don't redraw under an open dialog
+        const parts = [await aiKeys(), ...(await keysSection(me, true))];
+        fill(box, parts.filter(Boolean));
+        stamp.textContent = "Live · updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      };
+      await draw();
+      window.__akTimer = setInterval(() => { if (location.hash !== "#admin/allkeys") return clearInterval(window.__akTimer); if (!document.hidden) draw(); }, 15000);
+      return [el("div", { class: "cx-live" }, el("i", { "aria-hidden": "true" }), stamp,
+        el("button", { class: "cx-btn ghost sm", type: "button", onclick: draw }, "Refresh now")), box];
+    },
 
     "account/preferences": async (me) => {
       const p = me.prefs || {};
@@ -419,9 +446,49 @@
       field("Permission", el("select", { class: "cx-in", name: "scopes" }, el("option", { value: "read" }, "Read only"), el("option", { value: "read write" }, "Read & write"))),
       field("Expires", el("select", { class: "cx-in", name: "expires" }, el("option", { value: "30" }, "In 30 days"), el("option", { value: "90", selected: true }, "In 90 days"), el("option", { value: "365" }, "In 1 year"), el("option", { value: "" }, "Never"))),
       el("div", { class: "cx-row span3" }, el("button", { class: "cx-btn primary", type: "submit" }, "Create key")));
-    return [all ? null : card("Create a key", "A key acts as you. Use read-only unless the program needs to change things.", create), reveal,
-      card(all ? `All keys (${ks.length})` : `Your keys (${ks.length})`, all ? "Revoke or delete any key in the hub." : null, list),
-      all ? null : card("Use it", null, el("p", { class: "cx-muted" }, "Send it as a header: ", el("code", {}, "Authorization: Bearer hub_…"), ". For AI assistants, add the hub as an MCP connector with this header."))];
+    // unused duplicates: offer a one-click clean-up
+    const unused = all ? [] : ks.filter((k) => !k.revoked_at && !k.expired && !k.last_used_at);
+    const tidy = unused.length >= 2 ? el("div", { class: "cx-tidy" }, el("span", {}, `${unused.length} of your keys have never been used.`),
+      el("button", { class: "cx-btn ghost sm", type: "button", onclick: async () => {
+        if (!(await confirmBox(`Revoke ${unused.length} unused keys?`, "Keys that have never been used are revoked. Keys in use are kept.", "Revoke unused", true))) return;
+        for (const k of unused) await post("/api/keys/revoke", { id: k.id }).catch(() => null);
+        toast(`${unused.length} unused keys revoked.`); drawConsole("account", "keys"); } }, `Revoke ${unused.length} unused`)) : null;
+    return [all ? null : await connectCard(),
+      all ? card(`Connector keys (${ks.length})`, "Hub keys made on the MCP connector page, for Claude, Codex and scripts. Revoke or delete any of them.", list)
+        : ks.length ? el("details", { class: "cx-hubkey" },
+          el("summary", {}, el("b", {}, `Connector keys you made earlier · ${ks.length}`), el("small", {}, "Made by the MCP connector page. Revoke the ones you don't use.")),
+          el("div", {}, tidy, list)) : null];
+  }
+
+  // ---------- personal provider keys: "Connect a key you already have"
+  async function connectCard() {
+    const LINKS = { openrouter: ["https://openrouter.ai/settings/keys", "", "sk-or-v1-…"], typesafe: ["https://console.typesafe.ai", "", "Typesafe key"], gemini: ["https://aistudio.google.com/apikey", "", "AIza…"] };
+    const ABOUT = { openrouter: "Champ, Help me choose and Ask AI run on your key and your OpenRouter credit.", typesafe: "Jev runs on your key in Help me choose and the Jev playground.", gemini: "No OpenRouter key? Champ, Ask AI and Help me choose run on Gemini with your Google key (free tier works)." };
+    const box = el("div", { class: "cx-conn" });
+    const draw = (v) => fill(box, v.providers.map((p) => {
+      const form = el("form", { class: "cx-connf", hidden: true, onsubmit: async (e) => {
+        e.preventDefault(); const key = e.target.key.value.trim(); if (!key) return;
+        const b = e.target.querySelector("button[type=submit]"); b.disabled = true; b.textContent = "Checking…";
+        const r = await run(() => post("/api/me/provider-keys", { provider: p.id, key }));
+        b.disabled = false; b.textContent = "Connect";
+        if (r) { toast(r.note || "Connected."); draw(r); } } },
+        el("input", { class: "cx-in", name: "key", type: "password", autocomplete: "off", spellcheck: "false", placeholder: LINKS[p.id][2], "aria-label": `${p.name} key` }),
+        el("button", { class: "cx-btn primary sm", type: "submit" }, "Connect"));
+      return el("div", { class: "cx-prov" + (p.connected ? " on" : "") },
+        el("div", { class: "cx-provh" },
+          el("span", { class: "cx-provlogo " + p.id, "aria-hidden": "true" }, ({ openrouter: "OR", typesafe: "J", gemini: "G" })[p.id]),
+          el("div", {}, el("b", {}, p.name), el("small", {}, ABOUT[p.id])),
+          p.connected ? el("span", { class: "cx-chip " + (p.ok === false ? "bad" : "ok") }, p.ok === false ? "Not working" : "Connected") : null),
+        p.connected ? el("div", { class: "cx-row" }, el("code", {}, p.masked), el("small", { class: "cx-muted" }, `added ${when(p.added)}${p.model ? ` · uses ${p.model}` : ""}`),
+          el("button", { class: "cx-btn ghost sm", type: "button", onclick: async (e) => { e.target.textContent = "Checking…"; const r = await run(() => post("/api/me/provider-keys/check", { provider: p.id })); if (r) { toast(r.note, r.ok); draw(r); } } }, "Check"),
+          el("button", { class: "cx-btn ghost sm danger", type: "button", onclick: async () => { if (!(await confirmBox(`Remove your ${p.name} key?`, "Your requests go back to using the shared testing key.", "Remove", true))) return; const r = await run(() => post("/api/me/provider-keys/remove", { provider: p.id }), "Key removed."); if (r) draw(r); } }, "Remove"))
+          : el("div", { class: "cx-row cx-provact" },
+              el("a", { class: "cx-btn sm cx-mk " + p.id, href: LINKS[p.id][0], target: "_blank", rel: "noopener noreferrer", onclick: () => { form.hidden = false; } }, `Create a key on ${({ openrouter: "OpenRouter", typesafe: "Typesafe", gemini: "Google AI Studio" })[p.id]} ↗`),
+              el("button", { class: "cx-btn ghost sm", type: "button", onclick: (e) => { form.hidden = false; e.target.hidden = true; form.key.focus(); } }, "I already have one: paste it")),
+        form);
+    }));
+    draw(await api("/api/me/provider-keys").catch(() => ({ providers: [] })));
+    return card("Your AI keys", "Keys are made on the provider's own site. Press “Create a key”, copy it there, come back and paste it. Your AI requests then use your key, so you're never stuck on the shared budget. Checked before saving, stored on the server only, never shown again in full.", box);
   }
 
   // ---------- MCP connector
@@ -636,3 +703,10 @@
       img.onerror = () => rej(new Error("That file isn't a picture we can read.")); img.src = url; });
   }
 })();
+
+// Safety net: opened straight at #account/… or #admin/… (e.g. a reload) and nothing was drawn yet, draw it.
+addEventListener("load", () => setTimeout(() => {
+  const [t0, sec] = (location.hash || "").slice(1).split("/");
+  const area = document.getElementById("tab-settings");
+  if ((t0 === "account" || t0 === "admin") && area && !area.hidden && area.innerText.trim().length < 20) window.drawConsole?.(t0, sec);
+}, 1200));

@@ -8,6 +8,7 @@ import { BLOCK_IF_PRESENT, DATA, JEV_MODEL, OR_SITE, TEST_KEY_FILE, TYPESAFE_KEY
 import { keyFrom } from "../lib/io";
 import { who } from "../auth/routes";
 import { budgetBlock, testBudget } from "./misc";
+import { jevKey, testKey } from "../auth/userkeys";
 
 type R = { get: (p: string, h: (c: Context) => any) => void; post: (p: string, h: (c: Context, b: any) => any) => void };
 type Q = { type: "noul" | "choice" | "score"; instructions: string; criteria?: Record<string, string> | string[] };
@@ -41,8 +42,8 @@ export function clean(qs: unknown): string | Record<string, Q> {
 export class JevError extends Error { constructor(msg: string, public status = 502, public body?: unknown) { super(msg); } }
 /** Ask Jev typed questions about a state. Throws JevError with a plain message. */
 export async function runJev(state: unknown, qs: Record<string, Q>) {
-    const tsKey = keyFrom(TYPESAFE_KEY_FILE, "TYPESAFE_API_KEY")?.trim() || null;
-    const orKey = tsKey ? null : keyFrom(TEST_KEY_FILE, "OPENROUTER_API_KEY");
+    const tsKey = jevKey();
+    const orKey = tsKey ? null : testKey();
     if (!tsKey && !orKey) throw new JevError("No testing key is set up. An admin can add it in Admin console → OpenRouter keys.", 503);
     if (!tsKey) { const blk = await budgetBlock(); if (blk) throw new JevError(String(blk.error), 402, blk); }
     const t0 = Date.now();
@@ -77,8 +78,8 @@ export function registerJevPlay(r: R) {
 
   /** Which key Jev runs on right now, and the budget left (for the playground's status line). */
   r.get("/api/jev/play/status", async () => {
-    if (keyFrom(TYPESAFE_KEY_FILE, "TYPESAFE_API_KEY")) return { via: "typesafe" };
-    if (!keyFrom(TEST_KEY_FILE, "OPENROUTER_API_KEY")) return { via: "none" };
+    if (jevKey()) return { via: "typesafe" };
+    if (!testKey()) return { via: "none" };
     const b = await testBudget(); return { via: "openrouter", budget: b };
   });
   r.get("/api/jev/play/history", (c) => {

@@ -65,7 +65,8 @@ function catalogEntry(m: J): J {
   return { id, name: or(get(m, "name"), id), description: cpSlice(or(get(m, "description"), "") as string, 0, 900),
     in_per_m: f(get(p, "prompt")), out_per_m: f(get(p, "completion")), context: get(m, "context_length"),
     input: or(get(a, "input_modalities"), []), output: or(get(a, "output_modalities"), []), created: get(m, "created"),
-    hugging_face_id: or(get(m, "hugging_face_id"), null) };
+    hugging_face_id: or(get(m, "hugging_face_id"), null),
+    reasoning: ((get(m, "supported_parameters") ?? []) as unknown[]).includes("reasoning") };
 }
 
 /** A Python number while summing: its value and whether Python holds it as a float. */

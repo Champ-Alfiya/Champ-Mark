@@ -18,6 +18,7 @@ import {
   appendJsonlPy, attrError, loadsSemi, cpSlice, errStr, F, fmtF, fstr, get, httpJsonPy, isDict, type J, num, or, pround, pyDumps, pyFloatOf,
   pyHandler, pyIntOf, pyIter, pyMax, pyMin, pyStr, readJsonSemi, send, sumPy, truthy,
 } from "./pyhelp";
+import { chatBody, chatTarget, testKey } from "../auth/userkeys";
 
 const VIS_KINDS = ["docs", "screens", "pdf", "audio", "video", "photos", "sheets"];
 const SECTIONS: Record<string, string> = { board: "Benchmark board", use_cases: "Use cases", multimodal: "Multimodal benchmark (data team)",
@@ -549,10 +550,11 @@ export async function champAsk(question: unknown, history: unknown, pageIn: unkn
   let page = truthy(pageIn) ? cpSlice(pyDumps(pageIn, false), 0, 3500) : "";
   if (page && anyBlocked(page)) { page = ""; pageObj = {}; }   // never forward sensitive text the user typed elsewhere on the page
   if (anyBlocked(q)) return { answer: "That message looks like it contains sensitive data, so I didn't send it anywhere. Ask without the personal details.", blocked: true };
-  const k = keyFrom(TEST_KEY_FILE, "OPENROUTER_API_KEY");
-  if (!k) return { error: "No testing key found, so Champ can't answer right now." };
+  const k = testKey();
+  const ct = chatTarget(ADVISOR_MODEL);
+  if (!ct.key) return { error: "No testing key found, so Champ can't answer right now." };
   let route: J;
-  try { route = await champRoute(k, q + (page ? `\n(User is looking at: ${cpSlice(page, 0, 600)})` : "")); }
+  try { if (!k) throw new Error("no OpenRouter key"); route = await champRoute(k, q + (page ? `\n(User is looking at: ${cpSlice(page, 0, 600)})` : "")); }
   catch (e) { route = { intent: "other", confidence: 0, error: cpSlice(errStr(e), 0, 80) }; }
   const fresh = num(or(get(route, "fresh"), 0)) >= 0.5 || ["new_models", "market"].includes(route.intent) ? await ensureFresh() : null;
   const brief = champContext();
@@ -598,7 +600,7 @@ export async function champAsk(question: unknown, history: unknown, pageIn: unkn
   const call = async (messages: J[], withTools = true): Promise<J> => {
     const body: J = { model: ADVISOR_MODEL, temperature: F(0.1), max_tokens: 3000, messages, usage: { include: true } };
     if (withTools) body.tools = tools;
-    const r = await httpJsonPy(`${OR}/chat/completions`, k, body, 90);
+    const r = await httpJsonPy(ct.url, ct.key, chatBody(ct, body), 90);
     cost += pyFloatOf(or(get(or(get(r, "usage"), {}), "cost"), 0));
     return or(get((or(get(r, "choices"), [{}]) as J[])[0], "message"), {}) as J;
   };
@@ -655,10 +657,77 @@ export async function champAsk(question: unknown, history: unknown, pageIn: unkn
 }
 const loadsSemiSafe = (s: string) => loadsSemi(s);
 
+/** When the AI can't be reached (no OpenRouter credit, network down), answer common questions straight from our data.
+ *  Every figure comes from the benchmark files and usage cache, so nothing is made up. */
+function champOffline(qIn: unknown, why: string): J {
+  const q = String(qIn ?? "").toLowerCase();
+  const money3 = (v: number) => "$" + (v >= 1 ? v.toFixed(2) : v.toFixed(3));
+  const lines: string[] = [];
+  const lanes = benchmark().lanes as Record<string, J>;
+  const W = (re: RegExp) => re.test(q);
+  const laneOf = W(/\b(e-?mails?|sdr|sales|prospects?|replies|reply|outreach)\b/) ? "SDR" : W(/\b(scrap\w*|web ?pages?)\b/) ? "SCRAPER"
+    : W(/\b(research\w*|sources?|briefs?)\b/) ? "RESEARCH" : W(/\b(maths?|reasoning|calculat\w*|ltv|cac)\b/) ? "REASONING"
+      : W(/\b(pars\w*|clean\w*|titles?|normali\w*|tag\w*|dedup\w*|signatures?)\b/) ? "PARSER" : W(/\b(decisions?|decide|architecture|system design)\b/) ? "DECISION" : null;
+  const kind = W(/\b(video|videos|webinars?|screen ?recordings?|clips?)\b/) ? "video"
+    : W(/\b(voice ?mails?|voices?|calls?|audio|recordings?|transcri\w*|meetings?|podcasts?)\b/) ? "audio"
+    : W(/\bpdfs?\b/) ? "pdf" : W(/\b(screenshots?|websites?|dashboards?)\b/) ? "screens" : W(/\b(photos?|badges?|whiteboards?|signs?)\b/) ? "photos"
+      : W(/\b(spreadsheets?|csv|excel|sheets?)\b/) ? "sheets" : W(/\b(images?|scans?|scanned|cards?|invoices?|charts?|forms?|documents?)\b/) ? "docs" : null;
+  const qt = q.replace(/[^a-z0-9 ]+/g, " ").trim();
+  const TRY = "Try: \"Which is the best model?\", \"Best model for voicemails\", \"Cheapest model for sales emails\" or \"What did we spend?\"";
+  if (/^(hi+|hey+|hello+|hii+|yo|good (morning|afternoon|evening)|namaste|hola)( champ)?$/.test(qt)) {
+    return { answer: `Hi! 👋 I'm Champ. My AI is switched off right now (the OpenRouter account has no credit), but I can still answer from our test results.\n${TRY}`, offline: true, cost: 0, tools: [], actions: [], model: "hub data" };
+  }
+  if (/^(thanks?|thank you|thx|ok(ay)?|cool|great|nice|bye)( champ)?$/.test(qt)) {
+    return { answer: "You're welcome! Ask me any time.", offline: true, cost: 0, tools: [], actions: [], model: "hub data" };
+  }
+  const isBest = /\b(best|top|which model|what model|recommend|good model|rank|leader|number one|no 1|cheapest|fastest)\b/.test(qt);
+  if (/spen[dt]|bill|cost us|overspend|budget|how much (do|did) we/.test(q)) {
+    const s = tSpend(30);
+    lines.push(`Our AI spend over the last ${s.days} days: ${money3(num(s.total_usd))} across ${s.models_with_spend} models.`, "Biggest items:");
+    for (const m of (s.models as J[]).slice(0, 5)) lines.push(`• ${m.model}: ${money3(num(m.usd))}`);
+  } else if (kind && VIS_KINDS.includes(kind)) {
+    const b = tBestFor(kind, null, false, 4);
+    if (b.error) lines.push(String(b.error));
+    else {
+      lines.push(`Best models for ${({ docs: "documents & images", screens: "screenshots", photos: "photos", sheets: "spreadsheets", pdf: "PDFs", audio: "audio", video: "video" } as J)[kind] ?? kind} on our tests (passed every level, every run; cheapest first):`);
+      for (const r of b.cheapest_passing as J[]) lines.push(`• ${r.model}: ${money3(num(r.usd_per_1k))} per 1,000 files, ~${num(r.median_seconds)}s${r.we_use_it ? " (we use it)" : ""}`);
+      lines.push(`${b.passed_count} of ${b.tested} tested models passed.`);
+    }
+  } else if (laneOf) {
+    const b = tBestFor(laneOf, null, false, 4);
+    lines.push(`Best models for ${lanes[laneOf]?.label ?? laneOf} on our tests (cheapest first):`);
+    for (const r of (b.cheapest_passing ?? []) as J[]) lines.push(`• ${r.model}: ${money3(num(r.usd_per_1k))} per 1,000 tasks, ~${num(r.median_seconds)}s${r.we_use_it ? " (we use it)" : ""}`);
+  } else if (!isBest) {
+    lines.push("I can't answer that one without my AI, which is switched off right now (the OpenRouter account has no credit).", TRY);
+    return { answer: lines.join("\n"), offline: true, cost: 0, tools: [], actions: [], model: "hub data" };
+  } else {
+    // overall: models that passed every job, cheapest first
+    const agg: Record<string, { pass: number; n: number; usd: number[]; s: number[] }> = {};
+    for (const L of Object.values(lanes)) for (const m of L.models as J[]) {
+      if (m.reference || String(m.model).includes(":free")) continue;
+      const a = (agg[m.model] ??= { pass: 0, n: 0, usd: [], s: [] });
+      a.n++; if (m.passed) a.pass++; a.usd.push(m.usd_per_task * 1000); a.s.push(m.median_s);
+    }
+    const all = Object.entries(agg).filter(([, a]) => a.n >= 5);
+    const maxN = Math.max(...all.map(([, a]) => a.n));
+    const best = all.filter(([, a]) => a.pass === a.n && a.n === maxN).map(([m, a]) => ({ m, usd: a.usd.reduce((x, y) => x + y, 0) / a.usd.length, s: a.s.sort((x, y) => x - y)[Math.floor(a.s.length / 2)] }))
+      .sort((x, y) => x.usd - y.usd);
+    lines.push(`${best.length} models passed all ${maxN} of our jobs. Best value first:`);
+    for (const b of best.slice(0, 6)) lines.push(`• ${b.m}: ${money3(b.usd)} per 1,000 tasks, ~${b.s}s`);
+    lines.push("All of these did the work right every time; the difference is price and speed. Ask about a specific job (emails, parsing, images, audio…) for a narrower pick.");
+  }
+  lines.push("", `(${why} This answer comes straight from our test results.)`);
+  return { answer: lines.join("\n"), offline: true, cost: 0, tools: [], actions: [], model: "hub data" };
+}
+
 post("/api/champ", pyHandler(async (_c, d: J) => {
   try {
     return send(await champAsk(get(d, "q"), get(d, "history"), get(d, "page")));
   } catch (e) {
-    return send({ error: `Champ couldn't reach the model: ${cpSlice(errStr(e), 0, 120)}` }, 502);
+    const msg = errStr(e);
+    const why = /402|payment required|insufficient credit/i.test(msg) ? "The AI is off: the OpenRouter account has no credit left."
+      : /401|403/.test(msg) ? "The AI key was refused." : "The AI couldn't be reached just now.";
+    try { return send(champOffline(get(d, "q"), why)); }
+    catch { return send({ error: `Champ couldn't reach the model: ${cpSlice(msg, 0, 120)}` }, 502); }
   }
 }));
