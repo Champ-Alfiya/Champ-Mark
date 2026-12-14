@@ -1,0 +1,26 @@
+{
+  "name": "@hub/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Model Hub backend in TypeScript (port of server.py). Serves the hub UI + /api; routes not yet ported are proxied to the Python server.",
+  "scripts": {
+    "dev": "tsx watch src/main.ts --port 8766",
+    "start": "tsx src/main.ts --port 8766",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "parity": "tsx scripts/parity.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "hono": "^4.7.0",
+    "nodemailer": "^6.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/nodemailer": "^6.4.24",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

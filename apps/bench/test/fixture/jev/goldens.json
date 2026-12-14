@@ -1,0 +1,1266 @@
+[
+ {
+  "record": "reply-1",
+  "question": "reply_intent",
+  "label": "INTERESTED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "reply-2",
+  "question": "reply_intent",
+  "label": "UNSUBSCRIBE",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "reply-3",
+  "question": "reply_intent",
+  "label": "OUT_OF_OFFICE",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "reply-4",
+  "question": "reply_intent",
+  "label": "REFERRAL",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "reply-5",
+  "question": "reply_intent",
+  "label": "NOT_INTERESTED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "reply-6",
+  "question": "reply_intent",
+  "label": "NOT_NOW",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "reply-7",
+  "question": "reply_intent",
+  "label": "INTERESTED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "reply-8",
+  "question": "reply_intent",
+  "label": "UNSUBSCRIBE",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-1",
+  "question": "icp_status",
+  "label": "QUALIFIED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-1",
+  "question": "icp_reason",
+  "label": "OK",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-2",
+  "question": "icp_status",
+  "label": "DISQUALIFIED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-2",
+  "question": "icp_reason",
+  "label": "INDUSTRY",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-3",
+  "question": "icp_status",
+  "label": "DISQUALIFIED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-3",
+  "question": "icp_reason",
+  "label": "GEO",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-4",
+  "question": "icp_status",
+  "label": "DISQUALIFIED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-4",
+  "question": "icp_reason",
+  "label": "ROLE",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-5",
+  "question": "icp_status",
+  "label": "DISQUALIFIED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-5",
+  "question": "icp_reason",
+  "label": "SIZE",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-6",
+  "question": "icp_status",
+  "label": "QUALIFIED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-6",
+  "question": "icp_reason",
+  "label": "OK",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-7",
+  "question": "icp_status",
+  "label": "DISQUALIFIED",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "lead-7",
+  "question": "icp_reason",
+  "label": "SIZE",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-01",
+  "question": "title_function",
+  "label": "Marketing",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-01",
+  "question": "title_seniority",
+  "label": "VP",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-02",
+  "question": "title_function",
+  "label": "Sales",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-02",
+  "question": "title_seniority",
+  "label": "C-Level",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-03",
+  "question": "title_function",
+  "label": "Marketing",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-03",
+  "question": "title_seniority",
+  "label": "Director",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-04",
+  "question": "title_function",
+  "label": "Engineering",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-04",
+  "question": "title_seniority",
+  "label": "Individual Contributor",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-05",
+  "question": "title_function",
+  "label": "HR",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-05",
+  "question": "title_seniority",
+  "label": "Director",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-06",
+  "question": "title_function",
+  "label": "Finance",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-06",
+  "question": "title_seniority",
+  "label": "C-Level",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-07",
+  "question": "title_function",
+  "label": "Sales",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-07",
+  "question": "title_seniority",
+  "label": "Manager",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-08",
+  "question": "title_function",
+  "label": "Engineering",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-08",
+  "question": "title_seniority",
+  "label": "Individual Contributor",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-09",
+  "question": "title_function",
+  "label": "Engineering",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-09",
+  "question": "title_seniority",
+  "label": "VP",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-10",
+  "question": "title_function",
+  "label": "Finance",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-10",
+  "question": "title_seniority",
+  "label": "Individual Contributor",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-11",
+  "question": "title_function",
+  "label": "IT",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-11",
+  "question": "title_seniority",
+  "label": "Manager",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-12",
+  "question": "title_function",
+  "label": "IT",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-12",
+  "question": "title_seniority",
+  "label": "C-Level",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-13",
+  "question": "title_function",
+  "label": "Operations",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-13",
+  "question": "title_seniority",
+  "label": "Director",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-14",
+  "question": "title_function",
+  "label": "Sales",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-14",
+  "question": "title_seniority",
+  "label": "Individual Contributor",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-15",
+  "question": "title_function",
+  "label": "Marketing",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-15",
+  "question": "title_seniority",
+  "label": "Manager",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-16",
+  "question": "title_function",
+  "label": "HR",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-16",
+  "question": "title_seniority",
+  "label": "C-Level",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-17",
+  "question": "title_function",
+  "label": "Finance",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-17",
+  "question": "title_seniority",
+  "label": "Individual Contributor",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-18",
+  "question": "title_function",
+  "label": "Operations",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-18",
+  "question": "title_seniority",
+  "label": "VP",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-19",
+  "question": "title_function",
+  "label": "Engineering",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-19",
+  "question": "title_seniority",
+  "label": "Manager",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-20",
+  "question": "title_function",
+  "label": "Finance",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-20",
+  "question": "title_seniority",
+  "label": "Manager",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-21",
+  "question": "title_function",
+  "label": "IT",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-21",
+  "question": "title_seniority",
+  "label": "Individual Contributor",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-22",
+  "question": "title_function",
+  "label": "Sales",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-22",
+  "question": "title_seniority",
+  "label": "VP",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-23",
+  "question": "title_function",
+  "label": "Marketing",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-23",
+  "question": "title_seniority",
+  "label": "Manager",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-24",
+  "question": "title_function",
+  "label": "Operations",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "title-24",
+  "question": "title_seniority",
+  "label": "Manager",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-01",
+  "question": "industry",
+  "label": "Financial Services",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-02",
+  "question": "industry",
+  "label": "Healthcare",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-03",
+  "question": "industry",
+  "label": "Retail/E-commerce",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-04",
+  "question": "industry",
+  "label": "Retail/E-commerce",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-05",
+  "question": "industry",
+  "label": "Manufacturing",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-06",
+  "question": "industry",
+  "label": "Logistics",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-07",
+  "question": "industry",
+  "label": "Logistics",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-08",
+  "question": "industry",
+  "label": "Retail/E-commerce",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-09",
+  "question": "industry",
+  "label": "Logistics",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-10",
+  "question": "industry",
+  "label": "Healthcare",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-11",
+  "question": "industry",
+  "label": "Financial Services",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-12",
+  "question": "industry",
+  "label": "Software/SaaS",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-13",
+  "question": "industry",
+  "label": "Logistics",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-14",
+  "question": "industry",
+  "label": "Retail/E-commerce",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-15",
+  "question": "industry",
+  "label": "Manufacturing",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-16",
+  "question": "industry",
+  "label": "Financial Services",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-17",
+  "question": "industry",
+  "label": "Software/SaaS",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-18",
+  "question": "industry",
+  "label": "Manufacturing",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-19",
+  "question": "industry",
+  "label": "Software/SaaS",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-20",
+  "question": "industry",
+  "label": "Manufacturing",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-21",
+  "question": "industry",
+  "label": "Healthcare",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-22",
+  "question": "industry",
+  "label": "Financial Services",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-23",
+  "question": "industry",
+  "label": "Healthcare",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "industry-24",
+  "question": "industry",
+  "label": "Software/SaaS",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-01",
+  "question": "specialty",
+  "label": "Cardiology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-01",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-02",
+  "question": "specialty",
+  "label": "Family Medicine",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-02",
+  "question": "credential",
+  "label": "DO",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-03",
+  "question": "specialty",
+  "label": "Orthopedics",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-03",
+  "question": "credential",
+  "label": "PA",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-04",
+  "question": "specialty",
+  "label": "Oncology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-04",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-05",
+  "question": "specialty",
+  "label": "Pediatrics",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-05",
+  "question": "credential",
+  "label": "NP",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-06",
+  "question": "specialty",
+  "label": "Dermatology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-06",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-07",
+  "question": "specialty",
+  "label": "Neurology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-07",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-08",
+  "question": "specialty",
+  "label": "Radiology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-08",
+  "question": "credential",
+  "label": "DO",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-09",
+  "question": "specialty",
+  "label": "Psychiatry",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-09",
+  "question": "credential",
+  "label": "NP",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-10",
+  "question": "specialty",
+  "label": "Obstetrics & Gynecology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-10",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-11",
+  "question": "specialty",
+  "label": "Anesthesiology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-11",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-12",
+  "question": "specialty",
+  "label": "Emergency Medicine",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-12",
+  "question": "credential",
+  "label": "PA",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-13",
+  "question": "specialty",
+  "label": "Internal Medicine",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-13",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-14",
+  "question": "specialty",
+  "label": "Pediatrics",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-14",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-15",
+  "question": "specialty",
+  "label": "Internal Medicine",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-15",
+  "question": "credential",
+  "label": "DO",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-16",
+  "question": "specialty",
+  "label": "Dermatology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-16",
+  "question": "credential",
+  "label": "NP",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-17",
+  "question": "specialty",
+  "label": "Oncology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-17",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-18",
+  "question": "specialty",
+  "label": "Neurology",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-18",
+  "question": "credential",
+  "label": "PA",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-19",
+  "question": "specialty",
+  "label": "Emergency Medicine",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-19",
+  "question": "credential",
+  "label": "DO",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-20",
+  "question": "specialty",
+  "label": "Psychiatry",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "provider-20",
+  "question": "credential",
+  "label": "MD",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-01",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-02",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-03",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-04",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-05",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-06",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-07",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-08",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-09",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-10",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-11",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-12",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-13",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-14",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-15",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-16",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-17",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-18",
+  "question": "same_person",
+  "label": false,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-19",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "pair-20",
+  "question": "same_person",
+  "label": true,
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "D1",
+  "question": "decision_d1",
+  "label": "B",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "D2",
+  "question": "decision_d2",
+  "label": "B",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "D3",
+  "question": "decision_d3",
+  "label": "B",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ },
+ {
+  "record": "D4",
+  "question": "decision_d4",
+  "label": "A",
+  "reason": "",
+  "labelled_by": "Alfiya (author of the synthetic data)",
+  "reviewed_by": null
+ }
+]

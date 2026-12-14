@@ -1,0 +1,1292 @@
+{
+ "questions": {
+  "reply_intent": {
+   "type": "choice",
+   "instructions": "What does this prospect's reply to a sales email mean?",
+   "criteria": {
+    "INTERESTED": "Wants to talk, see pricing or book a time.",
+    "NOT_NOW": "Open to it but asks to come back later.",
+    "NOT_INTERESTED": "Declines; has another solution or no need.",
+    "UNSUBSCRIBE": "Asks to stop emails or be removed from the list.",
+    "REFERRAL": "Points to a different person to contact.",
+    "OUT_OF_OFFICE": "Automatic away message.",
+    "REVIEW": "Mixes several of these or is unclear."
+   }
+  },
+  "icp_status": {
+   "type": "choice",
+   "instructions": "Our ideal customer: US-based healthcare providers (hospitals, health systems, clinic groups) with 200 to 5,000 employees, where the contact is a marketing or sales leader at Director level or above. Is this lead qualified?",
+   "criteria": {
+    "QUALIFIED": "Meets every part of the ideal customer description.",
+    "DISQUALIFIED": "Breaks at least one part of it."
+   }
+  },
+  "icp_reason": {
+   "type": "choice",
+   "instructions": "Our ideal customer: US-based healthcare providers (hospitals, health systems, clinic groups) with 200 to 5,000 employees, where the contact is a marketing or sales leader at Director level or above. Which rule does the lead break first, checked in the order GEO, INDUSTRY, SIZE, ROLE?",
+   "criteria": {
+    "OK": "Breaks no rule.",
+    "GEO": "Not in the USA.",
+    "INDUSTRY": "Not a healthcare provider.",
+    "SIZE": "Fewer than 200 or more than 5,000 employees.",
+    "ROLE": "Not a marketing or sales leader at Director level or above."
+   }
+  },
+  "title_function": {
+   "type": "choice",
+   "instructions": "Which business function does this job title belong to?",
+   "criteria": {
+    "Marketing": "Work in Marketing.",
+    "Sales": "Work in Sales.",
+    "Engineering": "Work in Engineering.",
+    "Finance": "Work in Finance.",
+    "HR": "Work in HR.",
+    "Operations": "Work in Operations.",
+    "IT": "Work in IT."
+   }
+  },
+  "title_seniority": {
+   "type": "choice",
+   "instructions": "What seniority level is this job title?",
+   "criteria": {
+    "C-Level": "Chief officer or founder-level executive.",
+    "VP": "Vice president, SVP, AVP or similar.",
+    "Director": "Director or head of a function.",
+    "Manager": "Manages a team or area, including supervisors and leads.",
+    "Individual Contributor": "Does the work without managing a team."
+   }
+  },
+  "industry": {
+   "type": "choice",
+   "instructions": "Which industry is this company in?",
+   "criteria": {
+    "Healthcare": "The company's main business is Healthcare.",
+    "Financial Services": "The company's main business is Financial Services.",
+    "Software/SaaS": "The company's main business is Software/SaaS.",
+    "Manufacturing": "The company's main business is Manufacturing.",
+    "Retail/E-commerce": "The company's main business is Retail/E-commerce.",
+    "Logistics": "The company's main business is Logistics."
+   }
+  },
+  "specialty": {
+   "type": "choice",
+   "instructions": "What is this healthcare provider's primary specialty?",
+   "criteria": {
+    "Cardiology": "Cardiology",
+    "Oncology": "Oncology",
+    "Orthopedics": "Orthopedics",
+    "Pediatrics": "Pediatrics",
+    "Family Medicine": "Family Medicine",
+    "Internal Medicine": "Internal Medicine",
+    "Dermatology": "Dermatology",
+    "Neurology": "Neurology",
+    "Radiology": "Radiology",
+    "Psychiatry": "Psychiatry",
+    "Obstetrics & Gynecology": "Obstetrics & Gynecology",
+    "Anesthesiology": "Anesthesiology",
+    "Emergency Medicine": "Emergency Medicine"
+   }
+  },
+  "credential": {
+   "type": "choice",
+   "instructions": "What is this provider's credential?",
+   "criteria": {
+    "MD": "Doctor of Medicine.",
+    "DO": "Doctor of Osteopathic Medicine.",
+    "NP": "Nurse practitioner, including FNP and PMHNP.",
+    "PA": "Physician assistant, including PA-C."
+   }
+  },
+  "same_person": {
+   "type": "noul",
+   "instructions": "Do Record A and Record B refer to the same real person? People change titles and emails get reformatted, but different people can share a company, surname or main phone line.",
+   "criteria": {
+    "true": "The same human.",
+    "false": "Two different people."
+   }
+  },
+  "decision_d1": {
+   "type": "choice",
+   "instructions": "Which option is the best decision for this situation?",
+   "criteria": {
+    "A": "Real-time calls to a premium frontier model for every record.",
+    "B": "Overnight batch jobs on a cheap model, with a premium model re-checking a random 2% sample to monitor accuracy.",
+    "C": "Fine-tune and self-host our own model on rented GPUs.",
+    "D": "Hire a manual data-entry team."
+   }
+  },
+  "decision_d2": {
+   "type": "choice",
+   "instructions": "Which option is the best decision for this situation?",
+   "criteria": {
+    "A": "A premium reasoning model drafts and auto-sends every reply.",
+    "B": "A fast, cheap model classifies and drafts; pricing/contract/legal replies go to a human approval queue; only simple cases (out-of-office, unsubscribe, scheduling) are auto-sent.",
+    "C": "Collect replies and answer them all in a nightly batch.",
+    "D": "Keyword rules only, no model."
+   }
+  },
+  "decision_d3": {
+   "type": "choice",
+   "instructions": "Which option is the best decision for this situation?",
+   "criteria": {
+    "A": "Keep using OpenRouter's default global routing.",
+    "B": "Self-host the open-weight model on a rented GPU server in an Indian cloud region (for example Mumbai) under our own account.",
+    "C": "Run a 3B model on each employee's laptop.",
+    "D": "Use the premium model's API with a US data-processing agreement."
+   }
+  },
+  "decision_d4": {
+   "type": "choice",
+   "instructions": "Which option is the best decision for this situation?",
+   "criteria": {
+    "A": "Managed PostgreSQL with pg_trgm for fuzzy matching and pgvector for similarity search.",
+    "B": "Elasticsearch plus a separate hosted vector database plus a Kafka pipeline to keep them in sync.",
+    "C": "A self-managed Milvus cluster on Kubernetes plus MongoDB.",
+    "D": "A graph database (Neo4j) for everything."
+   }
+  }
+ },
+ "records": [
+  {
+   "id": "reply-1",
+   "family": "Reply intent",
+   "state": {
+    "reply": "Sounds interesting - can you send pricing and a couple of times next week?"
+   },
+   "questions": [
+    "reply_intent"
+   ]
+  },
+  {
+   "id": "reply-2",
+   "family": "Reply intent",
+   "state": {
+    "reply": "Please remove me from your mailing list."
+   },
+   "questions": [
+    "reply_intent"
+   ]
+  },
+  {
+   "id": "reply-3",
+   "family": "Reply intent",
+   "state": {
+    "reply": "I am out of the office until 14 December with limited access to email."
+   },
+   "questions": [
+    "reply_intent"
+   ]
+  },
+  {
+   "id": "reply-4",
+   "family": "Reply intent",
+   "state": {
+    "reply": "Not the right person. Priya Nair runs our demand gen: priya.nair@vantora.io"
+   },
+   "questions": [
+    "reply_intent"
+   ]
+  },
+  {
+   "id": "reply-5",
+   "family": "Reply intent",
+   "state": {
+    "reply": "We just signed a two-year deal with another provider, so this is not for us."
+   },
+   "questions": [
+    "reply_intent"
+   ]
+  },
+  {
+   "id": "reply-6",
+   "family": "Reply intent",
+   "state": {
+    "reply": "Timing is bad, we are in a budget freeze. Check back with me in Q2."
+   },
+   "questions": [
+    "reply_intent"
+   ]
+  },
+  {
+   "id": "reply-7",
+   "family": "Reply intent",
+   "state": {
+    "reply": "Happy to chat. Does Thursday 3pm IST work?"
+   },
+   "questions": [
+    "reply_intent"
+   ]
+  },
+  {
+   "id": "reply-8",
+   "family": "Reply intent",
+   "state": {
+    "reply": "Stop emailing me."
+   },
+   "questions": [
+    "reply_intent"
+   ]
+  },
+  {
+   "id": "lead-1",
+   "family": "Lead qualification",
+   "state": {
+    "lead": "Director of Marketing at a 1,200-employee hospital network in Ohio, USA"
+   },
+   "questions": [
+    "icp_status",
+    "icp_reason"
+   ]
+  },
+  {
+   "id": "lead-2",
+   "family": "Lead qualification",
+   "state": {
+    "lead": "VP Sales at an 800-employee software company in Texas, USA"
+   },
+   "questions": [
+    "icp_status",
+    "icp_reason"
+   ]
+  },
+  {
+   "id": "lead-3",
+   "family": "Lead qualification",
+   "state": {
+    "lead": "CMO at a 3,000-employee hospital group in Ontario, Canada"
+   },
+   "questions": [
+    "icp_status",
+    "icp_reason"
+   ]
+  },
+  {
+   "id": "lead-4",
+   "family": "Lead qualification",
+   "state": {
+    "lead": "Marketing Coordinator at a 450-employee clinic group in Florida, USA"
+   },
+   "questions": [
+    "icp_status",
+    "icp_reason"
+   ]
+  },
+  {
+   "id": "lead-5",
+   "family": "Lead qualification",
+   "state": {
+    "lead": "Head of Growth (Director level) at a 90-employee dental clinic chain in California, USA"
+   },
+   "questions": [
+    "icp_status",
+    "icp_reason"
+   ]
+  },
+  {
+   "id": "lead-6",
+   "family": "Lead qualification",
+   "state": {
+    "lead": "SVP Marketing at a 4,800-employee health system in Georgia, USA"
+   },
+   "questions": [
+    "icp_status",
+    "icp_reason"
+   ]
+  },
+  {
+   "id": "lead-7",
+   "family": "Lead qualification",
+   "state": {
+    "lead": "VP Sales at a 6,500-employee hospital system in Illinois, USA"
+   },
+   "questions": [
+    "icp_status",
+    "icp_reason"
+   ]
+  },
+  {
+   "id": "title-01",
+   "family": "Job title",
+   "state": {
+    "job_title": "Sr. VP - Mktg & Growth"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-02",
+   "family": "Job title",
+   "state": {
+    "job_title": "Chief Revenue Officer"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-03",
+   "family": "Job title",
+   "state": {
+    "job_title": "Dir., Demand Gen"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-04",
+   "family": "Job title",
+   "state": {
+    "job_title": "Software Dev II"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-05",
+   "family": "Job title",
+   "state": {
+    "job_title": "Head of Talent Acquisition"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-06",
+   "family": "Job title",
+   "state": {
+    "job_title": "CFO & Co-Founder"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-07",
+   "family": "Job title",
+   "state": {
+    "job_title": "Regional Sales Mgr - EMEA"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-08",
+   "family": "Job title",
+   "state": {
+    "job_title": "Staff Backend Engineer"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-09",
+   "family": "Job title",
+   "state": {
+    "job_title": "VP Eng"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-10",
+   "family": "Job title",
+   "state": {
+    "job_title": "Payroll Specialist"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-11",
+   "family": "Job title",
+   "state": {
+    "job_title": "IT Infrastructure Manager"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-12",
+   "family": "Job title",
+   "state": {
+    "job_title": "CISO"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-13",
+   "family": "Job title",
+   "state": {
+    "job_title": "Supply Chain Director"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-14",
+   "family": "Job title",
+   "state": {
+    "job_title": "BDR"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-15",
+   "family": "Job title",
+   "state": {
+    "job_title": "Marketing Ops Manager"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-16",
+   "family": "Job title",
+   "state": {
+    "job_title": "Chief People Officer"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-17",
+   "family": "Job title",
+   "state": {
+    "job_title": "Sr. Accountant"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-18",
+   "family": "Job title",
+   "state": {
+    "job_title": "SVP, Global Operations"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-19",
+   "family": "Job title",
+   "state": {
+    "job_title": "Engineering Manager, Platform"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-20",
+   "family": "Job title",
+   "state": {
+    "job_title": "Controller"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-21",
+   "family": "Job title",
+   "state": {
+    "job_title": "Helpdesk Technician"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-22",
+   "family": "Job title",
+   "state": {
+    "job_title": "AVP Field Sales"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-23",
+   "family": "Job title",
+   "state": {
+    "job_title": "Content Marketing Lead"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "title-24",
+   "family": "Job title",
+   "state": {
+    "job_title": "Plant Operations Supervisor"
+   },
+   "questions": [
+    "title_function",
+    "title_seniority"
+   ]
+  },
+  {
+   "id": "industry-01",
+   "family": "Industry",
+   "state": {
+    "company_description": "Commercial property and casualty insurer for mid-sized construction firms."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-02",
+   "family": "Industry",
+   "state": {
+    "company_description": "We run a network of 14 outpatient clinics offering orthopedic and physiotherapy care across Ohio."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-03",
+   "family": "Industry",
+   "state": {
+    "company_description": "Online store selling sustainable activewear directly to consumers."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-04",
+   "family": "Industry",
+   "state": {
+    "company_description": "Marketplace where independent sellers list vintage furniture and we take a commission."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-05",
+   "family": "Industry",
+   "state": {
+    "company_description": "Producer of industrial adhesives and sealants supplied to automotive assembly lines."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-06",
+   "family": "Industry",
+   "state": {
+    "company_description": "Freight brokerage matching shippers with truckload carriers across North America."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-07",
+   "family": "Industry",
+   "state": {
+    "company_description": "Ocean freight forwarder handling customs clearance and container bookings."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-08",
+   "family": "Industry",
+   "state": {
+    "company_description": "Specialty retailer of outdoor and camping gear with stores and a webshop."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-09",
+   "family": "Industry",
+   "state": {
+    "company_description": "Last-mile delivery company with a fleet of 600 electric vans."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-10",
+   "family": "Industry",
+   "state": {
+    "company_description": "Regional hospital system with 3,000 beds, trauma centers and a nursing school."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-11",
+   "family": "Industry",
+   "state": {
+    "company_description": "Community bank offering checking, mortgages and small-business loans in three states."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-12",
+   "family": "Industry",
+   "state": {
+    "company_description": "Cybersecurity company selling endpoint detection software to enterprises on annual licenses."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-13",
+   "family": "Industry",
+   "state": {
+    "company_description": "Third-party logistics provider operating warehouses and fulfilment for e-commerce brands."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-14",
+   "family": "Industry",
+   "state": {
+    "company_description": "Chain of 120 grocery supermarkets in the Southeast."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-15",
+   "family": "Industry",
+   "state": {
+    "company_description": "Injection-molding company making plastic housings for consumer electronics brands."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-16",
+   "family": "Industry",
+   "state": {
+    "company_description": "Independent wealth management firm advising high-net-worth families on portfolios and estate planning."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-17",
+   "family": "Industry",
+   "state": {
+    "company_description": "No-code workflow automation tool used by 20,000 small businesses."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-18",
+   "family": "Industry",
+   "state": {
+    "company_description": "Family-owned maker of commercial HVAC units, with two factories and 800 employees."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-19",
+   "family": "Industry",
+   "state": {
+    "company_description": "Subscription platform that helps HR teams run performance reviews; sold per seat per month."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-20",
+   "family": "Industry",
+   "state": {
+    "company_description": "We machine precision aluminum components for aerospace OEMs at our Michigan plant."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-21",
+   "family": "Industry",
+   "state": {
+    "company_description": "Home healthcare agency providing skilled nursing visits for elderly patients."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-22",
+   "family": "Industry",
+   "state": {
+    "company_description": "Payment processor handling card transactions for restaurants and charging per-swipe fees."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-23",
+   "family": "Industry",
+   "state": {
+    "company_description": "Contract research organization running Phase II and III clinical trials for pharma sponsors."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "industry-24",
+   "family": "Industry",
+   "state": {
+    "company_description": "We build a cloud API for developers to send transactional emails at scale."
+   },
+   "questions": [
+    "industry"
+   ]
+  },
+  {
+   "id": "provider-01",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Dr. Anjali Rao, MD, FACC - Interventional Cardiologist, St. Mary's Heart Institute"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-02",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Kevin Hart DO | Family Med | Riverbend Primary Care"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-03",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Sarah Lin, PA-C, Orthopaedic Surgery - Sports Medicine"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-04",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Marcus Bell MD, Hem/Onc, Lakeside Cancer Center"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-05",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Jennifer Ortiz, FNP-BC - pediatric primary care, Little Steps Clinic"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-06",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Dr. Ravi Menon, board-certified dermatologist (MD)"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-07",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Lisa Chang, MD - Neuro (stroke & epilepsy)"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-08",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Paul Adeyemi DO, Diagnostic Radiology, Summit Imaging"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-09",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Emma Fischer PMHNP-BC, outpatient behavioral health"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-10",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Dr. Nadia Karim MD FACOG, Women's Health Associates"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-11",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Brian Cole MD, Anesthesiology & Pain Mgmt"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-12",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Tanya Brooks PA-C, ER / urgent care"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-13",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Dr. Samuel Osei, internist, MD"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-14",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Olivia Grant MD, General Pediatrics, Sunny Kids Clinic"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-15",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Hector Ruiz DO FACOI - internal med / hospitalist"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-16",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Mei Tan NP, Dermatology & Cosmetic Skin Care"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-17",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Dr. Alan Wexler, Medical Oncology, MD, PhD"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-18",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Rachel Moore, PA-C | Neurology Associates of Austin"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-19",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Dr. Joseph Kim D.O. - Emergency Physician, County General"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "provider-20",
+   "family": "Provider specialty",
+   "state": {
+    "listing": "Amara Nwosu MD, Child & Adolescent Psychiatry"
+   },
+   "questions": [
+    "specialty",
+    "credential"
+   ]
+  },
+  {
+   "id": "pair-01",
+   "family": "Same person",
+   "state": {
+    "record_a": "Daniel Okafor | Vantora Software Inc. | Director of Marketing | daniel.okafor@vantora.io | 415-555-0142",
+    "record_b": "Dan Okafor | Vantora Software | Dir. Marketing | daniel.okafor@vantora.io | (415) 555-0142"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-02",
+   "family": "Same person",
+   "state": {
+    "record_a": "Priya Sharma | Northwind Analytics | VP Sales | psharma@northwind-analytics.com | 212.555.0110",
+    "record_b": "Priya Sharma | Meridian Capital Group | Analyst | priya.sharma@meridiancap.com | 646.555.0177"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-03",
+   "family": "Same person",
+   "state": {
+    "record_a": "Michael Walsh | Ironleaf Manufacturing | Plant Manager | mwalsh@ironleafmfg.com | 312-555-0130",
+    "record_b": "Mike Walsh | Ironleaf Mfg | Operations Director | MWalsh@IronleafMfg.com | +1 312 555 0130"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-04",
+   "family": "Same person",
+   "state": {
+    "record_a": "John Smith | Bluepeak Logistics | Account Executive | john.smith@bluepeaklogistics.com | 617-555-0101",
+    "record_b": "Jon Smyth | Bluepeak Logistics | Account Executive | jon.smyth@bluepeaklogistics.com | 617-555-0188"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-05",
+   "family": "Same person",
+   "state": {
+    "record_a": "Grace Park | Kestrel Cloud Systems | Senior Engineer | grace@kestrelcloud.com | 206-555-0155",
+    "record_b": "Grace H. Park | Kestrel Cloud Systems Inc. | Staff Engineer | grace@kestrelcloud.com | 206 555 0155"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-06",
+   "family": "Same person",
+   "state": {
+    "record_a": "Laura Novak | Solace Retail Co. | Buyer | lnovak@solaceretail.com | 512-555-0120",
+    "record_b": "Hannah Novak | Solace Retail Co. | Store Manager | hnovak@solaceretail.com | 512-555-0121"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-07",
+   "family": "Same person",
+   "state": {
+    "record_a": "Thomas Becker | Harbor & Finch LLC | CFO | thomas.becker@harborfinch.com | 303-555-0168",
+    "record_b": "Tom Becker | Harbor and Finch | Chief Financial Officer | tbecker@harborfinch.com | 303-555-0168"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-08",
+   "family": "Same person",
+   "state": {
+    "record_a": "Omar Farouk | Crestline Health Partners | IT Manager | ofarouk@crestlinehealth.org | 646-555-0133 (main)",
+    "record_b": "Fatima Haddad | Crestline Health Partners | HR Director | fhaddad@crestlinehealth.org | 646-555-0133 (main)"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-09",
+   "family": "Same person",
+   "state": {
+    "record_a": "Vikram Reddy | Orchid BioLabs | Lab Director | vreddy@orchidbiolabs.com | 415-555-0190",
+    "record_b": "Vik Reddy | Orchid Bio Labs | Director, Laboratory Operations | vik.reddy@gmail.com | 415.555.0190"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-10",
+   "family": "Same person",
+   "state": {
+    "record_a": "Emily Walsh | Northwind Analytics | Data Scientist | emily.walsh@northwind-analytics.com | 212-555-0150",
+    "record_b": "Emily Walsh | Kestrel Cloud Systems | Product Manager | ewalsh@kestrelcloud.com | 206-555-0112"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-11",
+   "family": "Same person",
+   "state": {
+    "record_a": "Sofia Rossi | Meridian Capital Group | Associate | srossi@meridiancap.com | 646-555-0105",
+    "record_b": "Sofia Rossi-Lindqvist | Meridian Capital Group | Vice President | srossi@meridiancap.com | 646-555-0105"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-12",
+   "family": "Same person",
+   "state": {
+    "record_a": "Carlos Mendez | Bluepeak Logistics | Fleet Manager | cmendez@bluepeaklogistics.com | 512-555-0161",
+    "record_b": "Carla Mendez | Bluepeak Logistics | Fleet Manager | carla.mendez@bluepeaklogistics.com | 512-555-0162"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-13",
+   "family": "Same person",
+   "state": {
+    "record_a": "Aisha Khan | Vantora Software Inc. | Account Executive | aisha.khan@vantora.io | 415-555-0173",
+    "record_b": "A. Khan | Vantora | AE - Enterprise | aisha.khan@vantora.io | n/a"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-14",
+   "family": "Same person",
+   "state": {
+    "record_a": "Rahul Iyer | Ironleaf Manufacturing | Procurement Lead | riyer@ironleafmfg.com | 312-555-0144",
+    "record_b": "Rahul Iyer | Ironleaf Manufacturing | Procurement Lead | rahul.iyer@solaceretail.com | 512-555-0199"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-15",
+   "family": "Same person",
+   "state": {
+    "record_a": "Kwame Mensah | Harbor & Finch LLC | Partner | kwame@harborfinch.com | 303-555-0115",
+    "record_b": "Kwame Mensah | Harbor & Finch LLC | Managing Partner | KWAME@HARBORFINCH.COM | +1-303-555-0115"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-16",
+   "family": "Same person",
+   "state": {
+    "record_a": "Hiroshi Tanaka | Orchid BioLabs | Research Scientist | htanaka@orchidbiolabs.com | 415-555-0126",
+    "record_b": "Hiro Tanaka | Crestline Health Partners | Physician | hiro.tanaka@crestlinehealth.org | 617-555-0184"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-17",
+   "family": "Same person",
+   "state": {
+    "record_a": "Ana Silva | Solace Retail Co. | E-commerce Manager | ana.silva@solaceretail.com | 512-555-0138",
+    "record_b": "Ana Silva | Solace Retail | Head of E-commerce | anasilva@solaceretail.com | 512-555-0138"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-18",
+   "family": "Same person",
+   "state": {
+    "record_a": "Jonas Lindqvist | Kestrel Cloud Systems | CTO | jonas@kestrelcloud.com | 206-555-0109",
+    "record_b": "Jonas Lindqvist | Kestrel Cloud Systems | CTO | jonas.l@kestrelcapital.com | 212-555-0153"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-19",
+   "family": "Same person",
+   "state": {
+    "record_a": "Mei Chen | Northwind Analytics | Marketing Manager | mei.chen@northwind-analytics.com | 212-555-0117",
+    "record_b": "Chen Mei | Northwind Analytics | Mktg Manager | mei.chen@northwind-analytics.com | 212 555 0117"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "pair-20",
+   "family": "Same person",
+   "state": {
+    "record_a": "Fatima Haddad | Crestline Health Partners | HR Director | fhaddad@crestlinehealth.org | 646-555-0147",
+    "record_b": "Fatima Haddad | Crestline Health Partners | HR Director | fhaddad@crestline-health.com | 646-555-0147"
+   },
+   "questions": [
+    "same_person"
+   ]
+  },
+  {
+   "id": "D1",
+   "family": "Architecture decision",
+   "state": {
+    "situation": "We must enrich 2 million contact records a month. Latency does not matter (overnight is fine); cost matters most;\nquality must be at least 97% field accuracy. The client contract allows processing by US/EU vendors under a DPA. Team: 3 engineers, no ML-ops experience."
+   },
+   "questions": [
+    "decision_d1"
+   ]
+  },
+  {
+   "id": "D2",
+   "family": "Architecture decision",
+   "state": {
+    "situation": "Design the reply-handling part of our AI SDR. 500 replies a day. Replies must be answered within 3 minutes during\nbusiness hours. Anything about pricing, contracts or legal must be approved by a human before sending. Budget is tight."
+   },
+   "questions": [
+    "decision_d2"
+   ]
+  },
+  {
+   "id": "D3",
+   "family": "Architecture decision",
+   "state": {
+    "situation": "A new client contract says their contact data must not leave India. We process about 5 million tokens a day with an\nopen-weight model. Our laptops have 8 GB RAM and no GPU. We have one engineer who can run cloud servers."
+   },
+   "questions": [
+    "decision_d3"
+   ]
+  },
+  {
+   "id": "D4",
+   "family": "Architecture decision",
+   "state": {
+    "situation": "We store 120 million contacts and need fuzzy duplicate detection plus \"find similar companies\" (vector search),\nat about 50 queries a second. Team: 2 engineers, both strong in PostgreSQL, no Kubernetes experience. Budget is modest and\nthe system must be maintainable by this team."
+   },
+   "questions": [
+    "decision_d4"
+   ]
+  }
+ ]
+}

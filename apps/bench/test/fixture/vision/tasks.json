@@ -1,0 +1,610 @@
+{
+ "jobs": {
+  "table": "Read tables & lead lists",
+  "card": "Business cards to CRM",
+  "invoice": "Invoices & bills",
+  "chart": "Read charts in reports",
+  "emails": "Emails from scanned lists",
+  "form": "Forms & handwriting",
+  "screens": "Screenshots: websites, profiles, dashboards",
+  "pdf": "PDF reports & exports",
+  "audio": "Calls & voicemails",
+  "video": "Videos & screen recordings",
+  "photos": "Photos: badges, whiteboards, signs",
+  "sheets": "Spreadsheets & CSV exports"
+ },
+ "tasks": [
+  {
+   "id": "table-1",
+   "job": "table",
+   "level": 1,
+   "image": "table-1.png",
+   "prompt": "This is a screenshot of a lead list. Extract every row. Reply with JSON only, no other text. Format: {\"rows\": [{\"company\": \"...\", \"country\": \"...\", \"employees\": 0}]}",
+   "answer": {
+    "rows": [
+     {
+      "company": "Northwind Logistics",
+      "country": "Germany",
+      "employees": 380
+     },
+     {
+      "company": "Brightpath Analytics",
+      "country": "India",
+      "employees": 45
+     },
+     {
+      "company": "Kestrel Foods",
+      "country": "United States",
+      "employees": 2300
+     },
+     {
+      "company": "Orbis Medical",
+      "country": "United Kingdom",
+      "employees": 2300
+     },
+     {
+      "company": "Lumen Retail",
+      "country": "Singapore",
+      "employees": 120
+     }
+    ]
+   },
+   "kind": "rows"
+  },
+  {
+   "id": "table-2",
+   "job": "table",
+   "level": 2,
+   "image": "table-2.png",
+   "prompt": "This is a screenshot of a lead list. Which companies are in Germany AND have more than 500 employees? Reply with JSON only, no other text. Format: {\"companies\": [\"...\"]}",
+   "answer": {
+    "companies": [
+     "Cobalt Freight",
+     "Halcyon Energy"
+    ]
+   },
+   "kind": "set"
+  },
+  {
+   "id": "table-3",
+   "job": "table",
+   "level": 3,
+   "image": "table-3.jpg",
+   "prompt": "This is a photo of a printed lead list. How many companies are in India, and what is their total number of employees? Reply with JSON only, no other text. Format: {\"india_companies\": 0, \"india_employees\": 0}",
+   "answer": {
+    "india_companies": 4,
+    "india_employees": 2205
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "card-1",
+   "job": "card",
+   "level": 1,
+   "image": "card-1.png",
+   "prompt": "This is a business card collected at an event. Extract the contact. Reply with JSON only, no other text. Format: {\"name\": \"\", \"title\": \"\", \"company\": \"\", \"email\": \"\", \"phone\": \"\"}",
+   "answer": {
+    "name": "Priya Raman",
+    "title": "Head of Procurement",
+    "company": "Orbis Medical",
+    "email": "priya.raman@orbismedical.com",
+    "phone": "+91 80 4123 7789"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "card-2",
+   "job": "card",
+   "level": 2,
+   "image": "card-2.png",
+   "prompt": "This is a business card. Our CRM needs the person's MOBILE number (not the office line). Reply with JSON only, no other text. Format: {\"name\": \"\", \"company\": \"\", \"email\": \"\", \"mobile\": \"\"}",
+   "answer": {
+    "name": "Marcus Oyelaran",
+    "company": "Cobalt Freight Ltd",
+    "email": "m.oyelaran@cobalt-freight.co.uk",
+    "mobile": "+44 7700 900 418"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "card-3",
+   "job": "card",
+   "level": 3,
+   "image": "card-3.jpg",
+   "prompt": "This is a quick phone photo of a business card on a desk. Extract the contact. Reply with JSON only, no other text. Format: {\"name\": \"\", \"title\": \"\", \"company\": \"\", \"email\": \"\", \"phone\": \"\"}",
+   "answer": {
+    "name": "Sofia Lindqvist",
+    "title": "VP Data Partnerships",
+    "company": "Silverline Telecom",
+    "email": "sofia.lindqvist@silverline-tel.se",
+    "phone": "+46 8 555 019 32"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "invoice-1",
+   "job": "invoice",
+   "level": 1,
+   "image": "invoice-1.png",
+   "prompt": "This is a vendor invoice. Extract the key fields. Reply with JSON only, no other text. Format: {\"invoice_number\": \"\", \"date\": \"YYYY-MM-DD\", \"vendor\": \"\", \"total\": 0}",
+   "answer": {
+    "invoice_number": "INV-2026-0418",
+    "date": "2026-11-14",
+    "vendor": "Brightpath Analytics",
+    "total": 1610.0
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "invoice-2",
+   "job": "invoice",
+   "level": 2,
+   "image": "invoice-2.png",
+   "prompt": "This is a vendor invoice. List every line item and the total. Reply with JSON only, no other text. Format: {\"currency\": \"\", \"date\": \"YYYY-MM-DD\", \"items\": [{\"description\": \"\", \"qty\": 0, \"unit_price\": 0}], \"total\": 0}",
+   "answer": {
+    "currency": "EUR",
+    "date": "2026-12-02",
+    "items": [
+     {
+      "description": "Intent data feed, monthly",
+      "qty": 3,
+      "unit_price": 420.0
+     },
+     {
+      "description": "Firmographic append",
+      "qty": 12,
+      "unit_price": 35.5
+     },
+     {
+      "description": "Onboarding workshop",
+      "qty": 1,
+      "unit_price": 900.0
+     },
+     {
+      "description": "API overage (per 1k calls)",
+      "qty": 7,
+      "unit_price": 12.25
+     }
+    ],
+    "total": 2671.75
+   },
+   "kind": "invoice_items"
+  },
+  {
+   "id": "invoice-3",
+   "job": "invoice",
+   "level": 3,
+   "image": "invoice-3.jpg",
+   "prompt": "This is a scanned vendor invoice. Accounts need the tax amount and what is still owed. Reply with JSON only, no other text. Format: {\"tax\": 0, \"total\": 0, \"balance_due\": 0}",
+   "answer": {
+    "tax": 1182.6,
+    "total": 7752.6,
+    "balance_due": 4752.6
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "chart-1",
+   "job": "chart",
+   "level": 1,
+   "image": "chart-1.png",
+   "prompt": "This chart is from a sales report. Which region had the most qualified leads, and how many? Which had the fewest? Reply with JSON only, no other text. Format: {\"top_region\": \"\", \"top_value\": 0, \"bottom_region\": \"\"}",
+   "answer": {
+    "top_region": "West",
+    "top_value": 263,
+    "bottom_region": "East"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "chart-2",
+   "job": "chart",
+   "level": 2,
+   "image": "chart-2.png",
+   "prompt": "This chart has no value labels. Read each bar's value from the gridlines as accurately as you can (in thousands). Reply with JSON only, no other text. Format: {\"Q1\": 0, \"Q2\": 0, \"Q3\": 0, \"Q4\": 0}",
+   "answer": {
+    "Q1": 120,
+    "Q2": 260,
+    "Q3": 190,
+    "Q4": 330
+   },
+   "kind": "numbers",
+   "tol": 0.08
+  },
+  {
+   "id": "chart-3",
+   "job": "chart",
+   "level": 3,
+   "image": "chart-3.png",
+   "prompt": "Two data vendors' match rates over time. In which month did Vendor B first have a higher match rate than Vendor A, and which vendor was higher in November? Reply with JSON only, no other text. Format: {\"first_month_b_ahead\": \"\", \"november_leader\": \"\"}",
+   "answer": {
+    "first_month_b_ahead": "Oct",
+    "november_leader": "Vendor B"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "emails-1",
+   "job": "emails",
+   "level": 1,
+   "image": "emails-1.png",
+   "prompt": "Extract every email address on this page. Reply with JSON only, no other text. Format: {\"emails\": [\"\"]}",
+   "answer": {
+    "emails": [
+     "anita.k@lumenretail.com",
+     "rgupta@halcyon-energy.in",
+     "j.mendes@verdantagri.br",
+     "ops@tidewatermarine.sg",
+     "lee.w@pinecrest.io",
+     "info@arcadiatex.co"
+    ]
+   },
+   "kind": "emails"
+  },
+  {
+   "id": "emails-2",
+   "job": "emails",
+   "level": 2,
+   "image": "emails-2.png",
+   "prompt": "This list has duplicate people (the same email in different capitals). Return each unique email once, in lowercase. Reply with JSON only, no other text. Format: {\"emails\": [\"\"]}",
+   "answer": {
+    "emails": [
+     "accounts@cobalt-freight.co.uk",
+     "dev@kestrelfoods.com",
+     "k.osei@orbismedical.com",
+     "m.chen@silverline-tel.se",
+     "nora@bluefin-ins.com",
+     "s.iyer@saffronhotels.com",
+     "tom.baker@quarrypeak.com"
+    ]
+   },
+   "kind": "emails"
+  },
+  {
+   "id": "emails-3",
+   "job": "emails",
+   "level": 3,
+   "image": "emails-3.jpg",
+   "prompt": "This is a scanned contact sheet. Some emails are written as [at]/(at) and [dot]; fix them to normal email form. Leave out anyone marked do-not-contact. Reply with JSON only, no other text. Format: {\"emails\": [\"\"]}",
+   "answer": {
+    "emails": [
+     "ravi.shah@northwind-log.com",
+     "elena.petrova@brightpath.ai",
+     "amara@orbismedical.com",
+     "helen.ford@meridianpharma.co.uk"
+    ]
+   },
+   "kind": "emails"
+  },
+  {
+   "id": "form-1",
+   "job": "form",
+   "level": 1,
+   "image": "form-1.png",
+   "prompt": "Which industries are ticked on this form? Reply with JSON only, no other text. Format: {\"industries\": [\"\"]}",
+   "answer": {
+    "industries": [
+     "Healthcare",
+     "Financial services",
+     "Education"
+    ]
+   },
+   "kind": "set_field"
+  },
+  {
+   "id": "form-2",
+   "job": "form",
+   "level": 2,
+   "image": "form-2.png",
+   "prompt": "This form was filled in by hand. Extract the fields. Reply with JSON only, no other text. Format: {\"name\": \"\", \"country\": \"\", \"records_needed\": 0, \"start_date\": \"YYYY-MM-DD\"}",
+   "answer": {
+    "name": "Daniela Moreau",
+    "country": "Canada",
+    "records_needed": 25000,
+    "start_date": "2027-01-15"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "form-3",
+   "job": "form",
+   "level": 3,
+   "image": "form-3.jpg",
+   "prompt": "This is a scanned, hand-filled form. One value was crossed out and corrected; use the corrected value. Reply with JSON only, no other text. Format: {\"company\": \"\", \"employees\": 0, \"records_needed\": 0, \"industries\": [\"\"]}",
+   "answer": {
+    "company": "Arcadia Textiles",
+    "employees": 320,
+    "records_needed": 8000,
+    "industries": [
+     "Manufacturing",
+     "Retail"
+    ]
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "screens-1",
+   "job": "screens",
+   "level": 1,
+   "image": "screens-1.png",
+   "prompt": "Screenshot of a company website. Fill our company record. Reply with JSON only, no other text. Format: {\"company\": \"\", \"founded\": 0, \"hq_city\": \"\", \"employees\": 0, \"ceo\": \"\"}",
+   "answer": {
+    "company": "Halcyon Energy",
+    "founded": 2009,
+    "hq_city": "Pune",
+    "employees": 1450,
+    "ceo": "Kavya Menon"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "screens-2",
+   "job": "screens",
+   "level": 2,
+   "image": "screens-2.png",
+   "prompt": "Screenshot of a professional profile. Fill our contact record; previous_company is the job before the current one. Reply with JSON only, no other text. Format: {\"name\": \"\", \"title\": \"\", \"company\": \"\", \"city\": \"\", \"start_year_current_role\": 0, \"previous_company\": \"\"}",
+   "answer": {
+    "name": "Tom\u00e1s Alvarez",
+    "title": "Senior Data Engineer",
+    "company": "Verdant Agritech",
+    "city": "Bengaluru",
+    "start_year_current_role": 2024,
+    "previous_company": "Kestrel Foods"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "screens-3",
+   "job": "screens",
+   "level": 3,
+   "image": "screens-3.png",
+   "prompt": "Screenshot of our BI dashboard. What filters are applied, and what share of MQLs became SQLs (percent, one decimal)? Reply with JSON only, no other text. Format: {\"region\": \"\", \"period\": \"\", \"sqls\": 0, \"mql_to_sql_percent\": 0}",
+   "answer": {
+    "region": "EMEA",
+    "period": "Q3 2026",
+    "sqls": 604,
+    "mql_to_sql_percent": 19.4
+   },
+   "kind": "fields",
+   "tol": 0.02
+  },
+  {
+   "id": "pdf-1",
+   "job": "pdf",
+   "level": 1,
+   "image": "pdf-1.pdf",
+   "prompt": "This PDF is an event attendee list. Who attended from Orbis Medical? Reply with JSON only, no other text. Format: {\"names\": [\"\"]}",
+   "answer": {
+    "names": [
+     "Ana Souza",
+     "Chloe Martin",
+     "Erin Walsh"
+    ]
+   },
+   "kind": "set"
+  },
+  {
+   "id": "pdf-2",
+   "job": "pdf",
+   "level": 2,
+   "image": "pdf-2.pdf",
+   "prompt": "This PDF is a 3-page vendor review. Among vendors that meet the quality bar stated in the report, which is cheapest per 1,000 records? Reply with JSON only, no other text. Format: {\"vendor\": \"\", \"cost_per_1000\": 0, \"quality_bar_percent\": 0}",
+   "answer": {
+    "vendor": "Delta Contacts",
+    "cost_per_1000": 29,
+    "quality_bar_percent": 70
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "pdf-3",
+   "job": "pdf",
+   "level": 3,
+   "image": "pdf-3.pdf",
+   "prompt": "This PDF has the same table for two years on different pages. How many more APAC records in 2026 than 2025, and which region grew the most in percent? Reply with JSON only, no other text. Format: {\"apac_increase\": 0, \"fastest_growing_region\": \"\"}",
+   "answer": {
+    "apac_increase": 6900,
+    "fastest_growing_region": "APAC"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "audio-1",
+   "job": "audio",
+   "level": 1,
+   "image": "audio-1.wav",
+   "prompt": "This is a voicemail left for our sales team. Log it. Reply with JSON only, no other text. Format: {\"name\": \"\", \"company\": \"\", \"callback_number\": \"\"}",
+   "answer": {
+    "name": "Rachel Kim",
+    "company": "Lumen Retail",
+    "callback_number": "4155550182"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "audio-2",
+   "job": "audio",
+   "level": 2,
+   "image": "audio-2.wav",
+   "prompt": "Voicemail from a prospect. Extract the request; the email is spelled out in words. Reply with JSON only, no other text. Format: {\"name\": \"\", \"company\": \"\", \"email\": \"\", \"records\": 0, \"cities\": [\"\"]}",
+   "answer": {
+    "name": "Arjun Mehta",
+    "company": "Saffron Hotels",
+    "email": "arjun.mehta@saffronhotels.com",
+    "records": 12000,
+    "cities": [
+     "Mumbai",
+     "Pune"
+    ]
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "audio-3",
+   "job": "audio",
+   "level": 3,
+   "image": "audio-3.wav",
+   "prompt": "Recording of a sales call with background noise. One detail was corrected during the call; use the final agreed values. Reply with JSON only, no other text. Format: {\"seats\": 0, \"start_day\": 0, \"start_month\": \"\", \"contract_send_day\": \"\"}",
+   "answer": {
+    "seats": 45,
+    "start_day": 15,
+    "start_month": "March",
+    "contract_send_day": "Friday"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "video-1",
+   "job": "video",
+   "level": 1,
+   "image": "video-1.mp4",
+   "prompt": "Screen recording of our campaign dashboard over 4 weeks. Which week had the most new leads, and which had the best reply rate? Reply with JSON only, no other text. Format: {\"most_leads_week\": 0, \"most_leads\": 0, \"best_reply_rate_week\": 0}",
+   "answer": {
+    "most_leads_week": 4,
+    "most_leads": 2620,
+    "best_reply_rate_week": 3
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "video-2",
+   "job": "video",
+   "level": 2,
+   "image": "video-2.mp4",
+   "prompt": "Clip from an internal webinar (slides plus voice-over). Which vendor does the speaker recommend, what does it cost per 1,000 records according to the slide, and why? Reply with JSON only, no other text. Format: {\"vendor\": \"\", \"price_per_1000\": 0, \"reason_country\": \"\"}",
+   "answer": {
+    "vendor": "Northstar Data",
+    "price_per_1000": 31,
+    "reason_country": "Germany"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "video-3",
+   "job": "video",
+   "level": 3,
+   "image": "video-3.mp4",
+   "prompt": "Screen recording scrolling through our CRM contact list. Across the whole list, which contacts are marked Hot? Reply with JSON only, no other text. Format: {\"hot\": [\"\"]}",
+   "answer": {
+    "hot": [
+     "Aisha Khan",
+     "Carla Diaz",
+     "Femi Ade",
+     "Iris Berg",
+     "Kemi Obi"
+    ]
+   },
+   "kind": "set"
+  },
+  {
+   "id": "photos-1",
+   "job": "photos",
+   "level": 1,
+   "image": "photos-1.jpg",
+   "prompt": "Phone photo of a conference badge. Log the person as a lead. Reply with JSON only, no other text. Format: {\"name\": \"\", \"title\": \"\", \"company\": \"\", \"role_at_event\": \"\"}",
+   "answer": {
+    "name": "Meera Krishnan",
+    "title": "Director, Data Strategy",
+    "company": "Tidewater Marine",
+    "role_at_event": "Speaker"
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "photos-2",
+   "job": "photos",
+   "level": 2,
+   "image": "photos-2.jpg",
+   "prompt": "Photo of a whiteboard after a meeting. List the action items that have an owner AND a due date, and the next meeting day. Reply with JSON only, no other text. Format: {\"owners_with_dates\": [\"\"], \"items_for_priya\": 0, \"next_sync\": \"\"}",
+   "answer": {
+    "owners_with_dates": [
+     "Priya",
+     "Omar",
+     "Lena"
+    ],
+    "items_for_priya": 2,
+    "next_sync": "11 Dec"
+   },
+   "kind": "fields",
+   "loose": [
+    "owners_with_dates",
+    "next_sync"
+   ]
+  },
+  {
+   "id": "photos-3",
+   "job": "photos",
+   "level": 3,
+   "image": "photos-3.jpg",
+   "prompt": "Street photo of a shop sign (angled, with glare). Fill a local-business record. Reply with JSON only, no other text. Format: {\"business\": \"\", \"phone\": \"\", \"website\": \"\", \"closed_day\": \"\", \"since\": 0}",
+   "answer": {
+    "business": "Greenleaf Organics",
+    "phone": "+91 98450 31277",
+    "website": "greenleaforganics.example",
+    "closed_day": "Sunday",
+    "since": 1998
+   },
+   "kind": "fields"
+  },
+  {
+   "id": "sheets-1",
+   "job": "sheets",
+   "level": 1,
+   "image": "sheets-1.csv",
+   "prompt": "This is a CSV export of our leads. How many leads are in India, and how many employees do they have in total? Reply with JSON only, no other text. Format: {\"india_leads\": 0, \"india_employees\": 0}",
+   "answer": {
+    "india_leads": 8,
+    "india_employees": 4238
+   },
+   "kind": "fields",
+   "inline": "lead_id,company,country,employees\nL100,Company A,India,50\nL101,Company B,Germany,187\nL102,Company C,United States,324\nL103,Company D,India,461\nL104,Company E,Singapore,598\nL105,Company F,Germany,735\nL106,Company G,India,872\nL107,Company H,United States,109\nL108,Company I,India,246\nL109,Company J,Germany,383\nL110,Company K,India,520\nL111,Company L,Germany,657\nL112,Company M,United States,794\nL113,Company N,India,931\nL114,Company O,Singapore,168\nL115,Company P,Germany,305\nL116,Company Q,India,442\nL117,Company R,United States,579\nL118,Company S,India,716\nL119,Company T,Germany,853"
+  },
+  {
+   "id": "sheets-2",
+   "job": "sheets",
+   "level": 2,
+   "image": "sheets-2.csv",
+   "prompt": "Messy CSV export. Emails differ only by case or spaces for the same person. How many unique people are there, and which emails appear more than once (lowercase, trimmed)? Reply with JSON only, no other text. Format: {\"unique_people\": 0, \"duplicated_emails\": [\"\"]}",
+   "answer": {
+    "unique_people": 5,
+    "duplicated_emails": [
+     "priya.n@orbismedical.com",
+     "tom@lumenretail.com",
+     "sara.k@kestrelfoods.com"
+    ]
+   },
+   "kind": "fields",
+   "inline": "email,first_name,last_name,company\npriya.n@orbismedical.com,Priya,N,Orbis Medical\n PRIYA.N@orbismedical.com ,Priya,Nair,Orbis Medical\ntom@lumenretail.com,Tom,Reyes,Lumen Retail\nsara.k@kestrelfoods.com,Sara,Kim,Kestrel Foods\ntom@lumenretail.com,Tom,Reyes,Lumen Retail Inc\nomar@cobalt-freight.co.uk,Omar,Haddad,Cobalt Freight\nSara.K@KestrelFoods.com,Sara,Kim,Kestrel Foods\nlena@pinecrest.io,Lena,Fischer,Pinecrest Software"
+  },
+  {
+   "id": "sheets-3",
+   "job": "sheets",
+   "level": 3,
+   "image": "sheets-3.csv",
+   "prompt": "Two CSV files: our CRM and a vendor's list. Which vendor emails are NOT already in our CRM? Reply with JSON only, no other text. Format: {\"new_emails\": [\"\"]}",
+   "answer": {
+    "new_emails": [
+     "fay@halcyon.in",
+     "gus@saffron.com",
+     "hana@meridian.co.uk"
+    ]
+   },
+   "kind": "set",
+   "inline": "--- crm.csv ---\nemail\nana@orbis.com\nben@lumen.com\ncarl@kestrel.com\ndina@cobalt.co.uk\neli@pinecrest.io\n\n--- vendor.csv ---\nemail,title\nben@lumen.com,CRM Lead\nfay@halcyon.in,CFO\ncarl@kestrel.com,Analyst\ngus@saffron.com,GM\nhana@meridian.co.uk,VP Data\nana@orbis.com,Data Manager"
+  }
+ ],
+ "modality": {
+  "table": "docs",
+  "card": "docs",
+  "invoice": "docs",
+  "chart": "docs",
+  "emails": "docs",
+  "form": "docs",
+  "screens": "screens",
+  "pdf": "pdf",
+  "audio": "audio",
+  "video": "video",
+  "photos": "photos",
+  "sheets": "sheets"
+ }
+}

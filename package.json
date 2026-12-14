@@ -1,0 +1,16 @@
+{
+  "name": "ai-model-hub",
+  "private": true,
+  "description": "Champions Group AI Model Hub: which AI model to use for each job, tested on our real work.",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "npm run build -w @hub/web && npm run dev -w @hub/api",
+    "dev:web": "npm run dev -w @hub/web",
+    "build": "npm run build -w @hub/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run db:migrate -w @hub/api",
+    "check": "npm run typecheck && npm run test && npm run build"
+  }
+}

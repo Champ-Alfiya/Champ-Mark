@@ -1,0 +1,4 @@
+# only publish.py and the Dockerfile are needed; never send state or secrets to the build
+*
+!publish.py
+!Dockerfile

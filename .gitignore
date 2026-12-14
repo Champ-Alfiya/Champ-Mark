@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.log
+.DS_Store
+coverage/
+__pycache__/
+engine/.state/
+# never commit keys
+*.key
+*_key
+.openrouter*
+engine/.ingest_token

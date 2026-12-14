@@ -1,0 +1,9 @@
+# Only what the hub image needs. Never send state, secrets or build output to Docker.
+**/node_modules
+**/.wrangler
+**/dist
+**/.env*
+**/*.log
+**/.DS_Store
+engine/.ingest_token
+.git

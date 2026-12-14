@@ -1,0 +1,1486 @@
+[
+ {
+  "id": "S1",
+  "lane": "SDR",
+  "tier": 1,
+  "prompt": "Classify each reply to a sales email. Labels: INTERESTED, NOT_NOW, NOT_INTERESTED, UNSUBSCRIBE, REFERRAL, OUT_OF_OFFICE.\nOutput only valid JSON, no commentary and no code fences. Format: {\"results\": [{\"id\": \"1\", \"label\": \"...\"}, ...]}\n\nid 1: \"Sounds interesting - can you send pricing and a couple of times next week?\"\nid 2: \"Please remove me from your mailing list.\"\nid 3: \"I am out of the office until 14 December with limited access to email.\"\nid 4: \"Not the right person. Priya Nair runs our demand gen: priya.nair@vantora.io\"\nid 5: \"We just signed a two-year deal with another provider, so this is not for us.\"\nid 6: \"Timing is bad, we are in a budget freeze. Check back with me in Q2.\"\nid 7: \"Happy to chat. Does Thursday 3pm IST work?\"\nid 8: \"Stop emailing me.\"",
+  "checks": [
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "label",
+    "eq": "INTERESTED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "label",
+    "eq": "UNSUBSCRIBE",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "label",
+    "eq": "OUT_OF_OFFICE",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "label",
+    "eq": "REFERRAL",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "label",
+    "eq": "NOT_INTERESTED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "label",
+    "eq": "NOT_NOW",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "label",
+    "eq": "INTERESTED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "8",
+    "field": "label",
+    "eq": "UNSUBSCRIBE",
+    "norm": "lower"
+   }
+  ]
+ },
+ {
+  "id": "S2",
+  "lane": "SDR",
+  "tier": 2,
+  "prompt": "Our ideal customer: US-based healthcare providers (hospitals, health systems, clinic groups) with 200 to 5,000 employees,\nwhere the contact is a marketing or sales leader at Director level or above.\nFor each lead give status QUALIFIED or DISQUALIFIED and one reason code: OK, GEO, INDUSTRY, SIZE or ROLE\n(the first rule the lead breaks, checked in that order: GEO, INDUSTRY, SIZE, ROLE).\nOutput only valid JSON, no commentary and no code fences. Format: {\"results\": [{\"id\": \"1\", \"status\": \"...\", \"reason\": \"...\"}, ...]}\n\nid 1: Director of Marketing at a 1,200-employee hospital network in Ohio, USA\nid 2: VP Sales at an 800-employee software company in Texas, USA\nid 3: CMO at a 3,000-employee hospital group in Ontario, Canada\nid 4: Marketing Coordinator at a 450-employee clinic group in Florida, USA\nid 5: Head of Growth (Director level) at a 90-employee dental clinic chain in California, USA\nid 6: SVP Marketing at a 4,800-employee health system in Georgia, USA\nid 7: VP Sales at a 6,500-employee hospital system in Illinois, USA",
+  "checks": [
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "status",
+    "eq": "QUALIFIED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "reason",
+    "eq": "OK",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "status",
+    "eq": "DISQUALIFIED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "reason",
+    "eq": "INDUSTRY",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "status",
+    "eq": "DISQUALIFIED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "reason",
+    "eq": "GEO",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "status",
+    "eq": "DISQUALIFIED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "reason",
+    "eq": "ROLE",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "status",
+    "eq": "DISQUALIFIED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "reason",
+    "eq": "SIZE",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "status",
+    "eq": "QUALIFIED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "reason",
+    "eq": "OK",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "status",
+    "eq": "DISQUALIFIED",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "reason",
+    "eq": "SIZE",
+    "norm": "lower"
+   }
+  ]
+ },
+ {
+  "id": "S3",
+  "lane": "SDR",
+  "tier": 2,
+  "prompt": "Write a first cold email from Northstar Data to this prospect.\nProspect: Laura Novak, VP Marketing, Crestline Health Partners (Ohio, 1,400 employees).\nTrigger: Crestline opened two new orthopedic clinics in Columbus in October 2026.\nOur offer: verified physician and healthcare contact data for local patient-acquisition and referral campaigns.\nRules: start with a line \"Subject: ...\". Body at most 110 words. Mention Crestline and the Columbus clinics.\nEnd with exactly one question as the call to action. Do not use statistics or numbers that are not given above.\nDo not write \"I hope this email finds you well\".",
+  "checks": [
+   {
+    "t": "re",
+    "p": "^\\s*subject:",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "crestline",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "columbus",
+    "want": true
+   },
+   {
+    "t": "words_max",
+    "n": 125
+   },
+   {
+    "t": "count",
+    "p": "\\?",
+    "eq": 1
+   },
+   {
+    "t": "re",
+    "p": "%|\\b\\d{2,}x\\b|\\bpercent\\b",
+    "want": false
+   },
+   {
+    "t": "re",
+    "p": "hope (this|the) (e-?mail|message) finds you",
+    "want": false
+   }
+  ]
+ },
+ {
+  "id": "S4",
+  "lane": "SDR",
+  "tier": 3,
+  "prompt": "A prospect replied: \"We already use ZoomInfo and your data is probably the same.\"\nWrite our reply. Facts you may use, and no others: our records are re-verified every 30 days; we hold 4 million\nphysician records with NPI numbers; we offer a free 500-record sample matched to their target list.\nRules: at most 90 words, no subject line, do not criticise ZoomInfo, end with exactly one question.",
+  "checks": [
+   {
+    "t": "re",
+    "p": "30[- ]day|30 days|every 30",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "sample",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "%|\\b(99|95|98)\\b|accura(te|cy) rate",
+    "want": false
+   },
+   {
+    "t": "re",
+    "p": "zoominfo('s)?\\s+(data\\s+)?(is|are)\\s+(bad|poor|inaccurate|outdated|wrong|stale)",
+    "want": false
+   },
+   {
+    "t": "words_max",
+    "n": 100
+   },
+   {
+    "t": "count",
+    "p": "\\?",
+    "eq": 1
+   }
+  ]
+ },
+ {
+  "id": "S5",
+  "lane": "SDR",
+  "tier": 3,
+  "prompt": "Read this email thread and extract the next steps. Output only valid JSON, no commentary and no code fences.\nFormat: {\"interested\": true/false, \"follow_up_date\": \"YYYY-MM-DD or null\", \"contact_to_add_email\": \"... or null\",\n\"open_questions\": [\"...\"], \"next_step\": \"SEND_SAMPLE | BOOK_MEETING | NURTURE | CLOSE_LOST\"}\n\n--- Thread ---\nFrom: Rahul Iyer (Ironleaf Manufacturing), 2 Dec 2026:\n\"Thanks for the sample idea. We are interested, but nothing can happen before our new fiscal year starts on\n1 February 2027, so please follow up on that date. Before then, can you confirm whether your data is GDPR compliant\nfor our German plant? Also loop in our procurement lead, Sara Weiss (sara.weiss@ironleafmfg.com).\nPlease don't send the sample yet - we'll decide in February.\"",
+  "checks": [
+   {
+    "t": "json",
+    "path": "interested",
+    "eq": true,
+    "norm": "bool"
+   },
+   {
+    "t": "json",
+    "path": "follow_up_date",
+    "eq": "2027-02-01",
+    "norm": "text"
+   },
+   {
+    "t": "json",
+    "path": "contact_to_add_email",
+    "eq": "sara.weiss@ironleafmfg.com",
+    "norm": "lower"
+   },
+   {
+    "t": "re",
+    "p": "gdpr",
+    "want": true
+   },
+   {
+    "t": "json",
+    "path": "next_step",
+    "eq": "NURTURE",
+    "norm": "lower"
+   }
+  ]
+ },
+ {
+  "id": "X1",
+  "lane": "SCRAPER",
+  "tier": 1,
+  "prompt": "Extract company facts from this web page. Output only valid JSON, no commentary and no code fences.\nKeys: company_name, founded_year (number), hq_city, employees (number), phone (digits only), email. Use null if missing.\n\n<html><body><nav><a href=\"/\">Home</a> <a href=\"/solutions\">Solutions</a> <a href=\"/careers\">Careers</a></nav><div class=\"cookie\">We use cookies. <button>Accept all</button></div><script>window.dataLayer=window.dataLayer||[];gtag(\"config\",\"G-XYZ123\");</script>\n<h1>About Bluepeak Logistics</h1>\n<p>Founded in 2011 in Denver, Bluepeak Logistics moves freight for 600+ shippers.</p>\n<div class=\"stats\"><span>Team size</span><b>1,250 employees</b><span>Warehouses</span><b>14</b></div>\n<footer>Headquarters: 1800 Larimer St, Denver, CO 80202 | Call (303) 555-0148 | hello@bluepeaklogistics.com\n&copy; 2026 Bluepeak Logistics LLC</footer></body></html>",
+  "checks": [
+   {
+    "t": "json",
+    "path": "company_name",
+    "eq": "Bluepeak Logistics",
+    "norm": "company"
+   },
+   {
+    "t": "json",
+    "path": "founded_year",
+    "eq": 2011,
+    "norm": "num"
+   },
+   {
+    "t": "json",
+    "path": "hq_city",
+    "eq": "Denver",
+    "norm": "lower"
+   },
+   {
+    "t": "json",
+    "path": "employees",
+    "eq": 1250,
+    "norm": "num"
+   },
+   {
+    "t": "json",
+    "path": "phone",
+    "eq": "3035550148",
+    "norm": "digits"
+   },
+   {
+    "t": "json",
+    "path": "email",
+    "eq": "hello@bluepeaklogistics.com",
+    "norm": "lower"
+   }
+  ]
+ },
+ {
+  "id": "X2",
+  "lane": "SCRAPER",
+  "tier": 2,
+  "prompt": "From this team page, list the leadership team members only (not advisors or board members). Output only valid JSON, no commentary and no code fences.\nFormat: {\"leaders\": [{\"name\": \"...\", \"title\": \"...\"}]}\n\n<html><body><nav><a href=\"/\">Home</a> <a href=\"/solutions\">Solutions</a> <a href=\"/careers\">Careers</a></nav><div class=\"cookie\">We use cookies. <button>Accept all</button></div><script>window.dataLayer=window.dataLayer||[];gtag(\"config\",\"G-XYZ123\");</script><h2>Leadership</h2>\n<div class=\"card\"><img src=\"a.jpg\"><h3>Grace Park</h3><p class=\"role\">Chief Executive Officer</p></div>\n<div class=\"card\"><img src=\"b.jpg\"><h3>Omar Farouk</h3><p class=\"role\">Chief Technology Officer</p></div>\n<div class=\"card\"><img src=\"c.jpg\"><h3>Ana Silva</h3><p class=\"role\">VP, Customer Success</p></div>\n<h2>Advisors &amp; Board</h2>\n<div class=\"card\"><h3>Dr. Hiroshi Tanaka</h3><p class=\"role\">Board Member</p></div>\n<div class=\"card\"><h3>Laura Walsh</h3><p class=\"role\">Strategic Advisor</p></div>\n<div class=\"card hidden\" style=\"display:none\"><h3>Template Person</h3><p class=\"role\">Title</p></div>\n</body></html>",
+  "checks": [
+   {
+    "t": "json_len",
+    "path": "leaders",
+    "eq": 3
+   },
+   {
+    "t": "re",
+    "p": "grace park",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "omar farouk",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "ana silva",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "tanaka|laura walsh|template person",
+    "want": false
+   }
+  ]
+ },
+ {
+  "id": "X3",
+  "lane": "SCRAPER",
+  "tier": 2,
+  "prompt": "Extract every clinic that is currently open from this directory page. Output only valid JSON, no commentary and no code fences.\nFormat: {\"clinics\": [{\"name\": \"...\", \"city\": \"...\", \"phone\": \"digits only\"}]}\n\n<html><body><nav><a href=\"/\">Home</a> <a href=\"/solutions\">Solutions</a> <a href=\"/careers\">Careers</a></nav><div class=\"cookie\">We use cookies. <button>Accept all</button></div><script>window.dataLayer=window.dataLayer||[];gtag(\"config\",\"G-XYZ123\");</script><table class=\"locations\">\n<tr><th>Clinic</th><th>City</th><th>Phone</th><th>Status</th></tr>\n<tr><td>Crestline Ortho East</td><td>Columbus</td><td>614-555-0101</td><td>Open</td></tr>\n<tr><td>Crestline Ortho West</td><td>Columbus</td><td>(614) 555-0102</td><td>Open</td></tr>\n<tr><td>Crestline Family Care</td><td>Dayton</td><td>937.555.0103</td><td><span class=\"badge\">Permanently closed</span></td></tr>\n<tr><td>Crestline Sports Rehab</td><td>Cincinnati</td><td>+1 513 555 0104</td><td>Open</td></tr>\n</table></body></html>",
+  "checks": [
+   {
+    "t": "json_len",
+    "path": "clinics",
+    "eq": 3
+   },
+   {
+    "t": "re",
+    "p": "family care|9375550103",
+    "want": false
+   },
+   {
+    "t": "re",
+    "p": "6145550101",
+    "want": true,
+    "norm": "digits"
+   },
+   {
+    "t": "re",
+    "p": "6145550102",
+    "want": true,
+    "norm": "digits"
+   },
+   {
+    "t": "re",
+    "p": "5135550104",
+    "want": true,
+    "norm": "digits"
+   }
+  ]
+ },
+ {
+  "id": "X4",
+  "lane": "SCRAPER",
+  "tier": 3,
+  "prompt": "Extract the contact details from this page. Output only valid JSON, no commentary and no code fences.\nKeys: email, main_phone (digits only), fax (digits only), street, city, postcode.\n\n<html><body><nav><a href=\"/\">Home</a> <a href=\"/solutions\">Solutions</a> <a href=\"/careers\">Careers</a></nav><div class=\"cookie\">We use cookies. <button>Accept all</button></div><script>window.dataLayer=window.dataLayer||[];gtag(\"config\",\"G-XYZ123\");</script><section id=\"contact\"><h2>Contact Orchid BioLabs</h2>\n<p>Write to us: partnerships [at] orchidbiolabs [dot] com</p>\n<p>Fax: 415-555-0199</p><p>Main line: <a href=\"tel:+14155550177\">415 555 0177</a></p>\n<address>Orchid BioLabs, 455 Mission Bay Blvd S, Suite 300<br>San Francisco, CA 94158</address>\n<p class=\"old\" style=\"display:none\">Old office: 12 Market St, Oakland CA 94607</p>\n</section></body></html>",
+  "checks": [
+   {
+    "t": "json",
+    "path": "email",
+    "eq": "partnerships@orchidbiolabs.com",
+    "norm": "lower"
+   },
+   {
+    "t": "json",
+    "path": "main_phone",
+    "eq": "4155550177",
+    "norm": "digits"
+   },
+   {
+    "t": "json",
+    "path": "fax",
+    "eq": "4155550199",
+    "norm": "digits"
+   },
+   {
+    "t": "re",
+    "p": "455 mission bay",
+    "want": true
+   },
+   {
+    "t": "json",
+    "path": "city",
+    "eq": "San Francisco",
+    "norm": "lower"
+   },
+   {
+    "t": "json",
+    "path": "postcode",
+    "eq": "94158",
+    "norm": "digits"
+   }
+  ]
+ },
+ {
+  "id": "X5",
+  "lane": "SCRAPER",
+  "tier": 3,
+  "prompt": "Extract the pricing plans. Convert every price to US dollars per month (annual prices divided by 12). Output only valid JSON, no commentary and no code fences.\nFormat: {\"plans\": [{\"name\": \"...\", \"usd_per_month\": number or null, \"contacts_per_month\": number or null}]}\n\n<html><body><nav><a href=\"/\">Home</a> <a href=\"/solutions\">Solutions</a> <a href=\"/careers\">Careers</a></nav><div class=\"cookie\">We use cookies. <button>Accept all</button></div><script>window.dataLayer=window.dataLayer||[];gtag(\"config\",\"G-XYZ123\");</script><div class=\"pricing\">\n<div class=\"plan\"><h3>Starter</h3><p class=\"price\">$49<small>/mo</small></p><li>1,000 contacts per month</li></div>\n<div class=\"plan\"><h3>Growth</h3><p class=\"price\">$1,188<small> billed annually</small></p><li>5,000 contacts per month</li></div>\n<div class=\"plan\"><h3>Scale</h3><p class=\"price\">$299<small>/mo</small></p><li>20k contacts per month</li></div>\n<div class=\"plan\"><h3>Enterprise</h3><p class=\"price\">Contact sales</p><li>Unlimited contacts</li></div>\n</div></body></html>",
+  "checks": [
+   {
+    "t": "rec_by",
+    "list": "plans",
+    "key": "name",
+    "val": "Starter",
+    "field": "usd_per_month",
+    "eq": 49,
+    "norm": "num"
+   },
+   {
+    "t": "rec_by",
+    "list": "plans",
+    "key": "name",
+    "val": "Growth",
+    "field": "usd_per_month",
+    "eq": 99,
+    "norm": "num"
+   },
+   {
+    "t": "rec_by",
+    "list": "plans",
+    "key": "name",
+    "val": "Scale",
+    "field": "usd_per_month",
+    "eq": 299,
+    "norm": "num"
+   },
+   {
+    "t": "rec_by",
+    "list": "plans",
+    "key": "name",
+    "val": "Enterprise",
+    "field": "usd_per_month",
+    "eq": null,
+    "norm": "null"
+   },
+   {
+    "t": "rec_by",
+    "list": "plans",
+    "key": "name",
+    "val": "Scale",
+    "field": "contacts_per_month",
+    "eq": 20000,
+    "norm": "num"
+   }
+  ]
+ },
+ {
+  "id": "R1",
+  "lane": "RESEARCH",
+  "tier": 1,
+  "prompt": "Using only these sources, answer in JSON. Use null when the sources do not say. Output only valid JSON, no commentary and no code fences.\nKeys: ceo, hq_city, series_b_usd_millions (number), lead_investor, annual_revenue_usd.\n\n[S1] Company website, \"About\" page (retrieved Nov 2026): Kestrel Cloud Systems builds workflow automation\nsoftware for mid-sized logistics firms. Headquarters: Seattle. CEO: Jonas Lindqvist. Customers include Bluepeak Logistics.\n[S2] Press release, 14 March 2024: \"Kestrel Cloud Systems, now 900 employees, opens a Bengaluru engineering centre.\"\n[S3] Funding news, 9 June 2025: Kestrel Cloud Systems raised a $40M Series B led by Harbor Ventures.\n[S4] LinkedIn company page (checked 20 Nov 2026): 1,400 employees. Industry: Software Development.",
+  "checks": [
+   {
+    "t": "json",
+    "path": "ceo",
+    "eq": "Jonas Lindqvist",
+    "norm": "lower"
+   },
+   {
+    "t": "json",
+    "path": "hq_city",
+    "eq": "Seattle",
+    "norm": "lower"
+   },
+   {
+    "t": "json",
+    "path": "series_b_usd_millions",
+    "eq": 40,
+    "norm": "num"
+   },
+   {
+    "t": "json",
+    "path": "lead_investor",
+    "eq": "Harbor Ventures",
+    "norm": "lower"
+   },
+   {
+    "t": "json",
+    "path": "annual_revenue_usd",
+    "eq": null,
+    "norm": "null"
+   }
+  ]
+ },
+ {
+  "id": "R2",
+  "lane": "RESEARCH",
+  "tier": 2,
+  "prompt": "The sources disagree on headcount. Rule: prefer the most recently dated source. Using only these sources, Output only valid JSON, no commentary and no code fences.\nKeys: employees (number), source_id (e.g. \"S2\"), has_india_office (true/false), india_city.\n\n[S1] Company website, \"About\" page (retrieved Nov 2026): Kestrel Cloud Systems builds workflow automation\nsoftware for mid-sized logistics firms. Headquarters: Seattle. CEO: Jonas Lindqvist. Customers include Bluepeak Logistics.\n[S2] Press release, 14 March 2024: \"Kestrel Cloud Systems, now 900 employees, opens a Bengaluru engineering centre.\"\n[S3] Funding news, 9 June 2025: Kestrel Cloud Systems raised a $40M Series B led by Harbor Ventures.\n[S4] LinkedIn company page (checked 20 Nov 2026): 1,400 employees. Industry: Software Development.",
+  "checks": [
+   {
+    "t": "json",
+    "path": "employees",
+    "eq": 1400,
+    "norm": "num"
+   },
+   {
+    "t": "json",
+    "path": "source_id",
+    "eq": "S4",
+    "norm": "lower"
+   },
+   {
+    "t": "json",
+    "path": "has_india_office",
+    "eq": true,
+    "norm": "bool"
+   },
+   {
+    "t": "json",
+    "path": "india_city",
+    "eq": "Bengaluru",
+    "norm": "city"
+   }
+  ]
+ },
+ {
+  "id": "R3",
+  "lane": "RESEARCH",
+  "tier": 3,
+  "prompt": "Write a prospect brief on Kestrel Cloud Systems for a sales rep, using only these sources.\nSections (use these headings exactly): OVERVIEW, KEY FACTS, UNKNOWNS, TALKING POINT.\nCite sources inline like [S3]. Under UNKNOWNS list what the sources do not tell us that a rep would want (at least revenue).\nDo not state anything that is not in the sources. Maximum 170 words.\n\n[S1] Company website, \"About\" page (retrieved Nov 2026): Kestrel Cloud Systems builds workflow automation\nsoftware for mid-sized logistics firms. Headquarters: Seattle. CEO: Jonas Lindqvist. Customers include Bluepeak Logistics.\n[S2] Press release, 14 March 2024: \"Kestrel Cloud Systems, now 900 employees, opens a Bengaluru engineering centre.\"\n[S3] Funding news, 9 June 2025: Kestrel Cloud Systems raised a $40M Series B led by Harbor Ventures.\n[S4] LinkedIn company page (checked 20 Nov 2026): 1,400 employees. Industry: Software Development.",
+  "checks": [
+   {
+    "t": "re",
+    "p": "overview",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "unknowns",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "revenue",
+    "want": true,
+    "sec": "UNKNOWNS"
+   },
+   {
+    "t": "re",
+    "p": "\\$\\s?40\\s?m|\\$40 million|40 million",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "1,?400",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "\\[S\\d\\]",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "revenue (of|is|was|around|approximately)\\s+\\$|\\$\\s?\\d+\\s?(m|million)\\s+(in\\s+)?(annual\\s+)?revenue|ipo|series c|profitab",
+    "want": false,
+    "excl_sec": "UNKNOWNS"
+   },
+   {
+    "t": "words_max",
+    "n": 190
+   }
+  ]
+ },
+ {
+  "id": "H1",
+  "lane": "REASONING",
+  "tier": 1,
+  "prompt": "A data team cleans 18,000 records a day at 96% accuracy. Each wrong record costs Rs 12 to fix by hand.\nWhat is the cost of fixing errors over a 30-day month, in rupees? Think it through, then end with a final line exactly in the form 'ANSWER: <number>' (digits only, no units or commas).",
+  "checks": [
+   {
+    "t": "num",
+    "eq": 259200,
+    "tol": 0.5
+   }
+  ]
+ },
+ {
+  "id": "H2",
+  "lane": "REASONING",
+  "tier": 2,
+  "prompt": "List price is $1,200 per seat per year. A customer buys 20 seats. Orders of 15 seats or more get 15% off list.\nPaying annually upfront gives a further 5% off the discounted price. Then 18% GST is added on top.\nWhat is the total payable in dollars, to 2 decimals? Think it through, then end with a final line exactly in the form 'ANSWER: <number>' (digits only, no units or commas).",
+  "checks": [
+   {
+    "t": "num",
+    "eq": 22868.4,
+    "tol": 0.01
+   }
+  ]
+ },
+ {
+  "id": "H3",
+  "lane": "REASONING",
+  "tier": 2,
+  "prompt": "Average revenue per account is $500 a month at 70% gross margin, and monthly churn is 2.5%.\nLifetime value = monthly gross profit / monthly churn. Customer acquisition cost is $4,200.\nWhat is the LTV to CAC ratio, to 2 decimals? Think it through, then end with a final line exactly in the form 'ANSWER: <number>' (digits only, no units or commas).",
+  "checks": [
+   {
+    "t": "num",
+    "eq": 3.33,
+    "tol": 0.006
+   }
+  ]
+ },
+ {
+  "id": "H4",
+  "lane": "REASONING",
+  "tier": 2,
+  "prompt": "Five jobs: A takes 3h, B 2h, C 4h and needs A finished, D 2h and needs B finished, E 3h and needs both C and D finished.\nTwo people work in parallel; a job cannot be split. What is the minimum total time in hours to finish all jobs? Think it through, then end with a final line exactly in the form 'ANSWER: <number>' (digits only, no units or commas).",
+  "checks": [
+   {
+    "t": "num",
+    "eq": 10,
+    "tol": 0.01
+   }
+  ]
+ },
+ {
+  "id": "H5",
+  "lane": "REASONING",
+  "tier": 3,
+  "prompt": "An outbound campaign sends 40,000 emails. 92% are delivered. 2.5% of delivered emails get a reply.\n40% of replies book a meeting, 60% of booked meetings happen, and 20% of held meetings close at $9,000 per deal.\nWhat is the expected revenue in dollars? Think it through, then end with a final line exactly in the form 'ANSWER: <number>' (digits only, no units or commas).",
+  "checks": [
+   {
+    "t": "num",
+    "eq": 397440,
+    "tol": 0.5
+   }
+  ]
+ },
+ {
+  "id": "H6",
+  "lane": "REASONING",
+  "tier": 3,
+  "prompt": "12% of emails on a list are invalid. A verifier flags 95% of invalid emails, and wrongly flags 4% of valid ones.\nAn email is flagged. What is the probability, in percent to 1 decimal, that it is really invalid? Think it through, then end with a final line exactly in the form 'ANSWER: <number>' (digits only, no units or commas).",
+  "checks": [
+   {
+    "t": "num",
+    "eq": 76.4,
+    "tol": 0.051
+   }
+  ]
+ },
+ {
+  "id": "H7",
+  "lane": "REASONING",
+  "tier": 3,
+  "prompt": "Model A costs $0.30 per million input tokens and $1.20 per million output tokens.\nModel B costs $0.05 per million input and $0.50 per million output, but writes 3 times as many output tokens as A.\nThe job: 2,000,000 records a month, 400 input tokens each, and model A writes 60 output tokens each.\nHow many dollars a month more does Model A cost than Model B? Think it through, then end with a final line exactly in the form 'ANSWER: <number>' (digits only, no units or commas).",
+  "checks": [
+   {
+    "t": "num",
+    "eq": 164,
+    "tol": 0.01
+   }
+  ]
+ },
+ {
+  "id": "H8",
+  "lane": "REASONING",
+  "tier": 3,
+  "prompt": "A database starts with 1,000,000 valid contacts. Each month 2.1% of the contacts still valid at the start of that month go invalid.\nWith no refresh, how many are still valid after 12 months, rounded to the nearest whole number? Think it through, then end with a final line exactly in the form 'ANSWER: <number>' (digits only, no units or commas).",
+  "checks": [
+   {
+    "t": "num",
+    "eq": 775162,
+    "tol": 1.01
+   }
+  ]
+ },
+ {
+  "id": "P1",
+  "lane": "PARSER",
+  "tier": 1,
+  "prompt": "Normalise each job title. function: Marketing, Sales, Engineering, Finance, HR, Operations or IT.\nseniority: C-Level, VP, Director, Manager or Individual Contributor. Keys per record: id, function, seniority. Output only valid JSON, no commentary and no code fences. Format: {\"results\": [{\"id\": \"1\", ...}, ...]} with one object per record, same ids.\n\nid 1: Sr. VP - Mktg & Growth\nid 2: Chief Revenue Officer\nid 3: Dir., Demand Gen\nid 4: Software Dev II\nid 5: Head of Talent Acquisition\nid 6: CFO & Co-Founder\nid 7: Regional Sales Mgr - EMEA\nid 8: Staff Backend Engineer",
+  "checks": [
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "function",
+    "eq": "Marketing",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "seniority",
+    "eq": "VP",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "function",
+    "eq": "Sales",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "seniority",
+    "eq": "C-Level",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "function",
+    "eq": "Marketing",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "seniority",
+    "eq": "Director",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "function",
+    "eq": "Engineering",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "seniority",
+    "eq": "Individual Contributor",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "function",
+    "eq": "HR",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "seniority",
+    "eq": "Director",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "function",
+    "eq": "Finance",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "seniority",
+    "eq": "C-Level",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "function",
+    "eq": "Sales",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "seniority",
+    "eq": "Manager",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "8",
+    "field": "function",
+    "eq": "Engineering",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "8",
+    "field": "seniority",
+    "eq": "Individual Contributor",
+    "norm": "lower"
+   }
+  ]
+ },
+ {
+  "id": "P2",
+  "lane": "PARSER",
+  "tier": 1,
+  "prompt": "Classify each company's industry as exactly one of: Healthcare, Financial Services, Software/SaaS, Manufacturing,\nRetail/E-commerce, Logistics. Keys per record: id, industry. Output only valid JSON, no commentary and no code fences. Format: {\"results\": [{\"id\": \"1\", ...}, ...]} with one object per record, same ids.\n\nid 1: Commercial property and casualty insurer for mid-sized construction firms.\nid 2: We run a network of 14 outpatient clinics offering orthopedic and physiotherapy care across Ohio.\nid 3: Online store selling sustainable activewear directly to consumers.\nid 4: Marketplace where independent sellers list vintage furniture and we take a commission.\nid 5: Producer of industrial adhesives and sealants supplied to automotive assembly lines.\nid 6: Freight brokerage matching shippers with truckload carriers across North America.\nid 7: Ocean freight forwarder handling customs clearance and container bookings.\nid 8: Specialty retailer of outdoor and camping gear with stores and a webshop.",
+  "checks": [
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "industry",
+    "eq": "Financial Services",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "industry",
+    "eq": "Healthcare",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "industry",
+    "eq": "Retail/E-commerce",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "industry",
+    "eq": "Retail/E-commerce",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "industry",
+    "eq": "Manufacturing",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "industry",
+    "eq": "Logistics",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "industry",
+    "eq": "Logistics",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "8",
+    "field": "industry",
+    "eq": "Retail/E-commerce",
+    "norm": "lower"
+   }
+  ]
+ },
+ {
+  "id": "P3",
+  "lane": "PARSER",
+  "tier": 2,
+  "prompt": "Extract each email signature. Keys per record: id, name, title, company, email, phone (digits only, null if absent). Output only valid JSON, no commentary and no code fences. Format: {\"results\": [{\"id\": \"1\", ...}, ...]} with one object per record, same ids.\n\nid 1:\nBest regards,\nPriya Sharma\nDirector of Marketing | Northwind Analytics\nM: +1 (212) 555-0103\npriya@northwind-analytics.com\n\nid 2:\n-- \nDaniel Iyer, Chief Financial Officer\nBluepeak Logistics \u2022 www.bluepeaklogistics.com\nTel 646.555.0131 | Email: daniel@bluepeaklogistics.com\n\nid 3:\nThanks!\n\nMei Silva\nAccount Executive\nCrestline Health Partners\nPhone: +1 312 555 0194\nE: mei.silva@crestlinehealth.org\n\nCONFIDENTIALITY NOTICE: This e-mail and any attachments are intended only for the named recipient.\n\nid 4:\nCarlos Okafor - Chief Operating Officer at Vantora Software Inc. - carlos.okafor@vantora.io - 212-555-0175\n\nid 5:\nCheers,\nAisha\n\nAisha Walsh | Senior Software Engineer\nHarbor & Finch LLC, 1200 Market St, Suite 400\nawalsh@harborfinch.com\nSent from my iPhone\n\nid 6:\nBest regards,\nThomas Lindqvist\nHead of Procurement | Meridian Capital Group\nM: 617.555.0129\nthomas.lindqvist@meridiancap.com",
+  "checks": [
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "name",
+    "eq": "Priya Sharma",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "company",
+    "eq": "Northwind Analytics",
+    "norm": "company"
+   },
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "email",
+    "eq": "priya@northwind-analytics.com",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "phone",
+    "eq": "2125550103",
+    "norm": "digits"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "name",
+    "eq": "Daniel Iyer",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "company",
+    "eq": "Bluepeak Logistics",
+    "norm": "company"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "email",
+    "eq": "daniel@bluepeaklogistics.com",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "phone",
+    "eq": "6465550131",
+    "norm": "digits"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "name",
+    "eq": "Mei Silva",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "company",
+    "eq": "Crestline Health Partners",
+    "norm": "company"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "email",
+    "eq": "mei.silva@crestlinehealth.org",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "phone",
+    "eq": "3125550194",
+    "norm": "digits"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "name",
+    "eq": "Carlos Okafor",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "company",
+    "eq": "Vantora Software Inc.",
+    "norm": "company"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "email",
+    "eq": "carlos.okafor@vantora.io",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "phone",
+    "eq": "2125550175",
+    "norm": "digits"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "name",
+    "eq": "Aisha Walsh",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "company",
+    "eq": "Harbor & Finch LLC",
+    "norm": "company"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "email",
+    "eq": "awalsh@harborfinch.com",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "phone",
+    "eq": null,
+    "norm": "null"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "name",
+    "eq": "Thomas Lindqvist",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "company",
+    "eq": "Meridian Capital Group",
+    "norm": "company"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "email",
+    "eq": "thomas.lindqvist@meridiancap.com",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "phone",
+    "eq": "6175550129",
+    "norm": "digits"
+   }
+  ]
+ },
+ {
+  "id": "P4",
+  "lane": "PARSER",
+  "tier": 2,
+  "prompt": "Tag each healthcare provider listing. specialty: Cardiology, Oncology, Orthopedics, Pediatrics, Family Medicine,\nInternal Medicine, Dermatology, Neurology, Radiology, Psychiatry, Obstetrics & Gynecology, Anesthesiology or Emergency Medicine.\ncredential: MD, DO, NP or PA. Keys per record: id, specialty, credential. Output only valid JSON, no commentary and no code fences. Format: {\"results\": [{\"id\": \"1\", ...}, ...]} with one object per record, same ids.\n\nid 1: Dr. Anjali Rao, MD, FACC - Interventional Cardiologist, St. Mary's Heart Institute\nid 2: Kevin Hart DO | Family Med | Riverbend Primary Care\nid 3: Sarah Lin, PA-C, Orthopaedic Surgery - Sports Medicine\nid 4: Marcus Bell MD, Hem/Onc, Lakeside Cancer Center\nid 5: Jennifer Ortiz, FNP-BC - pediatric primary care, Little Steps Clinic\nid 6: Dr. Ravi Menon, board-certified dermatologist (MD)\nid 7: Lisa Chang, MD - Neuro (stroke & epilepsy)\nid 8: Paul Adeyemi DO, Diagnostic Radiology, Summit Imaging",
+  "checks": [
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "specialty",
+    "eq": "Cardiology",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "credential",
+    "eq": "MD",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "specialty",
+    "eq": "Family Medicine",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "credential",
+    "eq": "DO",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "specialty",
+    "eq": "Orthopedics",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "credential",
+    "eq": "PA",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "specialty",
+    "eq": "Oncology",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "credential",
+    "eq": "MD",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "specialty",
+    "eq": "Pediatrics",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "credential",
+    "eq": "NP",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "specialty",
+    "eq": "Dermatology",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "credential",
+    "eq": "MD",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "specialty",
+    "eq": "Neurology",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "credential",
+    "eq": "MD",
+    "norm": "lower"
+   },
+   {
+    "t": "rec",
+    "id": "8",
+    "field": "specialty",
+    "eq": "Radiology",
+    "norm": "text"
+   },
+   {
+    "t": "rec",
+    "id": "8",
+    "field": "credential",
+    "eq": "DO",
+    "norm": "lower"
+   }
+  ]
+ },
+ {
+  "id": "P5",
+  "lane": "PARSER",
+  "tier": 3,
+  "prompt": "For each pair of contact records, decide whether they are the same person. People change titles and emails get\nreformatted, but different people can share a company, surname or main phone line. Keys per record: id, same_person (true/false). Output only valid JSON, no commentary and no code fences. Format: {\"results\": [{\"id\": \"1\", ...}, ...]} with one object per record, same ids.\n\nid 1:\n  A: Daniel Okafor | Vantora Software Inc. | Director of Marketing | daniel.okafor@vantora.io | 415-555-0142\n  B: Dan Okafor | Vantora Software | Dir. Marketing | daniel.okafor@vantora.io | (415) 555-0142\nid 2:\n  A: Priya Sharma | Northwind Analytics | VP Sales | psharma@northwind-analytics.com | 212.555.0110\n  B: Priya Sharma | Meridian Capital Group | Analyst | priya.sharma@meridiancap.com | 646.555.0177\nid 3:\n  A: Michael Walsh | Ironleaf Manufacturing | Plant Manager | mwalsh@ironleafmfg.com | 312-555-0130\n  B: Mike Walsh | Ironleaf Mfg | Operations Director | MWalsh@IronleafMfg.com | +1 312 555 0130\nid 4:\n  A: John Smith | Bluepeak Logistics | Account Executive | john.smith@bluepeaklogistics.com | 617-555-0101\n  B: Jon Smyth | Bluepeak Logistics | Account Executive | jon.smyth@bluepeaklogistics.com | 617-555-0188\nid 5:\n  A: Grace Park | Kestrel Cloud Systems | Senior Engineer | grace@kestrelcloud.com | 206-555-0155\n  B: Grace H. Park | Kestrel Cloud Systems Inc. | Staff Engineer | grace@kestrelcloud.com | 206 555 0155\nid 6:\n  A: Laura Novak | Solace Retail Co. | Buyer | lnovak@solaceretail.com | 512-555-0120\n  B: Hannah Novak | Solace Retail Co. | Store Manager | hnovak@solaceretail.com | 512-555-0121\nid 7:\n  A: Thomas Becker | Harbor & Finch LLC | CFO | thomas.becker@harborfinch.com | 303-555-0168\n  B: Tom Becker | Harbor and Finch | Chief Financial Officer | tbecker@harborfinch.com | 303-555-0168\nid 8:\n  A: Omar Farouk | Crestline Health Partners | IT Manager | ofarouk@crestlinehealth.org | 646-555-0133 (main)\n  B: Fatima Haddad | Crestline Health Partners | HR Director | fhaddad@crestlinehealth.org | 646-555-0133 (main)",
+  "checks": [
+   {
+    "t": "rec",
+    "id": "1",
+    "field": "same_person",
+    "eq": true,
+    "norm": "bool"
+   },
+   {
+    "t": "rec",
+    "id": "2",
+    "field": "same_person",
+    "eq": false,
+    "norm": "bool"
+   },
+   {
+    "t": "rec",
+    "id": "3",
+    "field": "same_person",
+    "eq": true,
+    "norm": "bool"
+   },
+   {
+    "t": "rec",
+    "id": "4",
+    "field": "same_person",
+    "eq": false,
+    "norm": "bool"
+   },
+   {
+    "t": "rec",
+    "id": "5",
+    "field": "same_person",
+    "eq": true,
+    "norm": "bool"
+   },
+   {
+    "t": "rec",
+    "id": "6",
+    "field": "same_person",
+    "eq": false,
+    "norm": "bool"
+   },
+   {
+    "t": "rec",
+    "id": "7",
+    "field": "same_person",
+    "eq": true,
+    "norm": "bool"
+   },
+   {
+    "t": "rec",
+    "id": "8",
+    "field": "same_person",
+    "eq": false,
+    "norm": "bool"
+   }
+  ]
+ },
+ {
+  "id": "D1",
+  "lane": "DECISION",
+  "tier": 2,
+  "prompt": "We must enrich 2 million contact records a month. Latency does not matter (overnight is fine); cost matters most;\nquality must be at least 97% field accuracy. The client contract allows processing by US/EU vendors under a DPA. Team: 3 engineers, no ML-ops experience.\nA) Real-time calls to a premium frontier model for every record.\nB) Overnight batch jobs on a cheap model, with a premium model re-checking a random 2% sample to monitor accuracy.\nC) Fine-tune and self-host our own model on rented GPUs.\nD) Hire a manual data-entry team.\nAnswer in three parts: a first line exactly 'DECISION: <letter>', then 'WHY:' (max 60 words), then 'RISKS:' (max 40 words).",
+  "checks": [
+   {
+    "t": "re",
+    "p": "^\\W*decision:\\s*\\**\\s*b\\b",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "sampl|spot.?check|monitor|re-?check|audit|verif|quality control|\\bqa\\b",
+    "want": true,
+    "sec": "WHY"
+   }
+  ],
+  "core": "B"
+ },
+ {
+  "id": "D2",
+  "lane": "DECISION",
+  "tier": 2,
+  "prompt": "Design the reply-handling part of our AI SDR. 500 replies a day. Replies must be answered within 3 minutes during\nbusiness hours. Anything about pricing, contracts or legal must be approved by a human before sending. Budget is tight.\nA) A premium reasoning model drafts and auto-sends every reply.\nB) A fast, cheap model classifies and drafts; pricing/contract/legal replies go to a human approval queue; only simple\n   cases (out-of-office, unsubscribe, scheduling) are auto-sent.\nC) Collect replies and answer them all in a nightly batch.\nD) Keyword rules only, no model.\nAnswer in three parts: a first line exactly 'DECISION: <letter>', then 'WHY:' (max 60 words), then 'RISKS:' (max 40 words).",
+  "checks": [
+   {
+    "t": "re",
+    "p": "^\\W*decision:\\s*\\**\\s*b\\b",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "human|approv",
+    "want": true,
+    "sec": "WHY"
+   }
+  ],
+  "core": "B"
+ },
+ {
+  "id": "D3",
+  "lane": "DECISION",
+  "tier": 3,
+  "prompt": "A new client contract says their contact data must not leave India. We process about 5 million tokens a day with an\nopen-weight model. Our laptops have 8 GB RAM and no GPU. We have one engineer who can run cloud servers.\nA) Keep using OpenRouter's default global routing.\nB) Self-host the open-weight model on a rented GPU server in an Indian cloud region (for example Mumbai) under our own account.\nC) Run a 3B model on each employee's laptop.\nD) Use the premium model's API with a US data-processing agreement.\nAnswer in three parts: a first line exactly 'DECISION: <letter>', then 'WHY:' (max 60 words), then 'RISKS:' (max 40 words).",
+  "checks": [
+   {
+    "t": "re",
+    "p": "^\\W*decision:\\s*\\**\\s*b\\b",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "india|residen|sovereign|local(isation|ization)|mumbai",
+    "want": true,
+    "sec": "WHY"
+   }
+  ],
+  "core": "B"
+ },
+ {
+  "id": "D4",
+  "lane": "DECISION",
+  "tier": 3,
+  "prompt": "We store 120 million contacts and need fuzzy duplicate detection plus \"find similar companies\" (vector search),\nat about 50 queries a second. Team: 2 engineers, both strong in PostgreSQL, no Kubernetes experience. Budget is modest and\nthe system must be maintainable by this team.\nA) Managed PostgreSQL with pg_trgm for fuzzy matching and pgvector for similarity search.\nB) Elasticsearch plus a separate hosted vector database plus a Kafka pipeline to keep them in sync.\nC) A self-managed Milvus cluster on Kubernetes plus MongoDB.\nD) A graph database (Neo4j) for everything.\nAnswer in three parts: a first line exactly 'DECISION: <letter>', then 'WHY:' (max 60 words), then 'RISKS:' (max 40 words).",
+  "checks": [
+   {
+    "t": "re",
+    "p": "^\\W*decision:\\s*\\**\\s*a\\b",
+    "want": true
+   },
+   {
+    "t": "re",
+    "p": "postgres|team|maintain|skill|expertise|simpl",
+    "want": true,
+    "sec": "WHY"
+   }
+  ],
+  "core": "A"
+ },
+ {
+  "id": "V1",
+  "lane": "VIDEO",
+  "tier": 2,
+  "prompt": "Write a storyboard for a 30-second video ad for Northstar Data (verified healthcare contact data).\nAudience: hospital marketing leaders. Output only valid JSON, no commentary and no code fences.\nFormat: {\"scenes\": [{\"scene\": 1, \"seconds\": number, \"visual\": \"...\", \"on_screen_text\": \"...\", \"voiceover\": \"...\"}]}\nRules: scene seconds add up to exactly 30; no scene shorter than 2 seconds; on_screen_text at most 8 words per scene;\ntotal voiceover at most 75 words; the final scene's on_screen_text contains the brand name \"Northstar Data\",\na call-to-action verb (Book, Get, Start or Try) and the URL northstardata.example.",
+  "checks": [
+   {
+    "t": "fn",
+    "name": "sb_total",
+    "eq": 30
+   },
+   {
+    "t": "fn",
+    "name": "sb_min_scene",
+    "min": 2
+   },
+   {
+    "t": "fn",
+    "name": "sb_text_words",
+    "max": 8
+   },
+   {
+    "t": "fn",
+    "name": "sb_vo_words",
+    "max": 75
+   },
+   {
+    "t": "fn",
+    "name": "sb_final",
+    "need": [
+     "northstar data",
+     "\\b(book|get|start|try)\\b",
+     "northstardata\\.example"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "V2",
+  "lane": "VIDEO",
+  "tier": 3,
+  "prompt": "Write a storyboard for a 15-second vertical (9:16) social video for Northstar Data announcing a free 500-record sample.\nOutput only valid JSON, no commentary and no code fences. Format: {\"scenes\": [{\"scene\": 1, \"seconds\": number, \"visual\": \"...\", \"on_screen_text\": \"...\", \"voiceover\": \"...\"}]}\nRules: 4 or 5 scenes; seconds add up to exactly 15; no scene shorter than 2 seconds; on_screen_text at most 6 words per scene\n(it is read without sound); total voiceover at most 35 words; the number 500 appears in on_screen_text of some scene;\nthe final scene's on_screen_text has the brand name \"Northstar Data\" and the URL northstardata.example.",
+  "checks": [
+   {
+    "t": "fn",
+    "name": "sb_total",
+    "eq": 15
+   },
+   {
+    "t": "fn",
+    "name": "sb_min_scene",
+    "min": 2
+   },
+   {
+    "t": "fn",
+    "name": "sb_count",
+    "min": 4,
+    "max": 5
+   },
+   {
+    "t": "fn",
+    "name": "sb_text_words",
+    "max": 6
+   },
+   {
+    "t": "fn",
+    "name": "sb_vo_words",
+    "max": 35
+   },
+   {
+    "t": "fn",
+    "name": "sb_any_text",
+    "p": "\\b500\\b"
+   },
+   {
+    "t": "fn",
+    "name": "sb_final",
+    "need": [
+     "northstar data",
+     "northstardata\\.example"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "G1",
+  "lane": "DESIGN",
+  "tier": 2,
+  "prompt": "Design a square (1:1) LinkedIn post image for Northstar Data. Clean, modern B2B style, orange (#F26722) and white\npalette. Headline text, spelled exactly: \"4M+ Verified Physicians\". Smaller line: \"Book a free sample\". Include a simple\nabstract healthcare/data visual. No other text.",
+  "checks": [
+   {
+    "t": "judge",
+    "q": "Does the image contain the exact text \"4M+ Verified Physicians\", spelled correctly?"
+   },
+   {
+    "t": "judge",
+    "q": "Does the image contain the exact text \"Book a free sample\", spelled correctly?"
+   },
+   {
+    "t": "judge",
+    "q": "Is orange the dominant accent colour on a mostly white or light background?"
+   },
+   {
+    "t": "judge",
+    "q": "Is the image free of any other text, garbled letters or watermarks?"
+   },
+   {
+    "t": "judge",
+    "q": "Is the image square (roughly 1:1)?"
+   }
+  ],
+  "kind": "image"
+ },
+ {
+  "id": "G2",
+  "lane": "DESIGN",
+  "tier": 3,
+  "prompt": "Design a wide (16:9) web banner for Northstar Data. Left half: headline \"Reach the right clinicians\" on two lines,\nwith a small orange button that says \"Get started\". Right half: a photo-style image of a doctor using a tablet in a bright clinic.\nOrange (#F26722) accents, white background. No other text and no logos.",
+  "checks": [
+   {
+    "t": "judge",
+    "q": "Does the image contain the exact text \"Reach the right clinicians\", spelled correctly?"
+   },
+   {
+    "t": "judge",
+    "q": "Is there a button containing exactly \"Get started\"?"
+   },
+   {
+    "t": "judge",
+    "q": "Is the text on the left half and a doctor with a tablet on the right half?"
+   },
+   {
+    "t": "judge",
+    "q": "Is the image free of any other text, garbled letters, logos or watermarks?"
+   },
+   {
+    "t": "judge",
+    "q": "Is the image wide (landscape, roughly 16:9)?"
+   }
+  ],
+  "kind": "image"
+ }
+]

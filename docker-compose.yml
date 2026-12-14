@@ -1,0 +1,59 @@
+# AI Model Hub with Docker.
+#   docker compose up -d --build        start (website, API, MCP at http://localhost:${HUB_PORT:-8765})
+#   docker compose logs -f hub          watch it
+#   docker compose down                 stop (data stays in the folders below)
+#
+# First admin (only needed on a brand-new data folder):
+#   docker compose exec -e ADMIN_PASSWORD='choose-a-long-one' hub \
+#     node_modules/.bin/tsx apps/server/scripts/create-admin.ts you@company.com "Your Name"
+#
+# Scaling: the hub keeps its state in files, so run ONE hub container per data folder.
+# For many users across machines, use the edge app (apps/api on Cloudflare), which scales out on its own.
+name: ai-model-hub
+
+services:
+  hub:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      additional_contexts:
+        hub: ${HUB_SOURCE:-../champions-ai-hub}
+    image: ai-model-hub:latest
+    restart: unless-stopped
+    ports:
+      - "${HUB_PORT:-8765}:8765"
+    environment:
+      # Leave empty to use the key files in the bench folder. Never write real keys in this file; use a .env file.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MGMT_KEY: ${OPENROUTER_MGMT_KEY:-}
+      HUB_ARGS: ${HUB_ARGS:-}
+    volumes:
+      - ${HUB_STATE:-../champions-ai-hub}/data:/data/hub/data      # accounts, sessions, keys, requests, audit
+      - ${HUB_STATE:-../champions-ai-hub}/cache:/data/hub/cache    # OpenRouter snapshots
+      - ${BENCH_DIR:-../llm-benchmark}:/data/bench                 # tasks, results, benchmark key files
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+
+  # Optional: publish rankings to the edge app every 15 minutes.  docker compose --profile edge up -d
+  engine:
+    profiles: ["edge"]
+    build:
+      context: engine
+      additional_contexts:
+        hub: ${HUB_SOURCE:-../champions-ai-hub}
+    image: ai-hub-engine:latest
+    restart: unless-stopped
+    environment:
+      EDGE_URL: ${EDGE_URL:-http://host.docker.internal:8788}
+      INGEST_TOKEN: ${INGEST_TOKEN:-}   # set in .env to use the edge profile
+    volumes:
+      - ${HUB_STATE:-../champions-ai-hub}/data:/data/hub/data:ro
+      - ${HUB_STATE:-../champions-ai-hub}/cache:/data/hub/cache:ro
+      - ${BENCH_DIR:-../llm-benchmark}:/data/bench:ro
+      - engine-state:/data/hub/engine-state
+
+volumes:
+  engine-state:

@@ -1,0 +1,30 @@
+{
+  // AI Model Hub edge app: serves the React build and the /api + /ingest routes.
+  // Local dev uses Miniflare (D1 + R2 emulated on disk under .wrangler/state). Nothing here deploys by itself.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "ai-model-hub",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ingest/*", "/files/*", "/healthz", "/mcp", "/mcp/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "hub", "database_id": "local-dev", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "hub-files" }],
+  "vars": { "ENVIRONMENT": "local" },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true },
+  // Staging: fill in real ids after `wrangler d1 create hub-staging` / `wrangler r2 bucket create hub-files-staging`,
+  // set INGEST_TOKEN with `wrangler secret put INGEST_TOKEN --env staging`, and put Cloudflare Access in front.
+  "env": {
+    "staging": {
+      "name": "ai-model-hub-staging",
+      "vars": { "ENVIRONMENT": "staging" },
+      "d1_databases": [{ "binding": "DB", "database_name": "hub-staging", "database_id": "REPLACE_ME", "migrations_dir": "migrations" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "hub-files-staging" }]
+    }
+  }
+}

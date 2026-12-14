@@ -1,0 +1,25 @@
+{
+  "name": "@hub/bench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript ports of the ~/llm-benchmark Python benchmark tools (obench, pbench, bpbench, vbench, febench, jev_bench, pack builders). Same CLIs, flags, files and formats.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "obench": "tsx src/obench.ts",
+    "pbench": "tsx src/pbench.ts",
+    "bpbench": "tsx src/bpbench.ts",
+    "vbench": "tsx src/vbench.ts",
+    "febench": "tsx src/febench.ts",
+    "jev_bench": "tsx src/jev_bench.ts",
+    "build_tasks": "tsx src/build_tasks.ts",
+    "build_jev_pack": "tsx src/build_jev_pack.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

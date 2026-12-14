@@ -1,0 +1,28 @@
+{
+ "note": "Tiers are the workshop's illustrative ones, not calibrated for our tasks. All outputs stay suggestions.",
+ "tiers": [
+  {
+   "name": "auto-suggest",
+   "min_confidence": 0.9
+  },
+  {
+   "name": "review",
+   "min_confidence": 0.6
+  },
+  {
+   "name": "review (low)",
+   "min_confidence": 0.0
+  }
+ ],
+ "always_review_labels": {
+  "reply_intent": [
+   "UNSUBSCRIBE",
+   "REVIEW"
+  ]
+ },
+ "human_only": [
+  "same_person: a 'yes' is a merge suggestion; a person approves every merge",
+  "reply_intent UNSUBSCRIBE: suppression is done by a rule, never decided by a model"
+ ],
+ "missing_or_refused": "review"
+}
