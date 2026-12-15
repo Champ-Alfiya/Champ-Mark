@@ -18,6 +18,10 @@ import { EXPLAIN_PROMPT, explainByRules, explainLine, meaningfulLines, words as 
 import { randomBytes } from "node:crypto";
 import { refsFor, refStatus, startRefChecks } from "./cirro_refs";
 import { verifyProof } from "./cirro_verify";
+import { logicEvents, renderLogicMap, toDiagram } from "./cirro_flow";
+import { buildDig, sweepDigs } from "./cirro_dig";
+import { getPrefix } from "../routes";
+import { readFileSync as readF, existsSync as fileExists } from "node:fs";
 import { who } from "../auth/routes";
 
 export type Fact = { kind: string; text: string; lines: [number, number]; names: string[]; level?: "high" | "medium" | "low" };
@@ -461,26 +465,50 @@ export function liveReasoners(): { models: Reasoner[]; updated: string | null } 
 }
 const findReasoner = (id: string) => liveReasoners().models.find((m) => m.id === id) ?? null;
 const REASON_MAX_CHARS = 180_000;   // past this, only the rule facts and the checked summary go in
-const REASON_PROMPT = (lang: string, code: string | null, lines: number, facts: Fact[], stmts: Stmt[], req: string[]) => `You are a senior software architect. Think carefully, step by step, before answering.
-Reason carefully about whether this ${lang} code does what the customer asked. You get four inputs:
+/** House rules for every reasoning answer: ponytail-review findings, Matt Pocock's spec/grilling rules,
+ *  Simplified Technical English (wait-what) and one fixed glossary (domain-modeling). */
+export const REASON_SYSTEM = `You review code for business people who cannot read code. You think like the senior developer who will be paged when it breaks, and like the laziest one in the room: the best fix is the smallest one, and deleting code beats adding it.
+
+WRITING RULES (Simplified Technical English):
+- One idea per sentence. At most 20 words per sentence. Active voice, present tense, everyday words.
+- Explain a technical term in plain words the first time you use it. No idioms, no filler ("seamless", "robust", "leverage").
+- Never put code syntax in any "text" field: write field names as words ("Discount Percent", not "Discount_Percent__c").
+
+GLOSSARY (use only these labels):
+- Requirement point: one thing the customer asked for. Avoid: feature, story, spec item.
+- Finding: one concrete thing that can go wrong in real use. Avoid: issue, concern, smell.
+- Not asked for: something the code does that no requirement point mentions. Avoid: scope creep, extra feature.
+- Proof: the code lines that show a claim is true.
+- Question: a decision only the customer or developer can make. Avoid: clarification.
+
+HARD RULES:
+- Quote the customer's exact words for every requirement point.
+- Every finding needs a concrete case: "this input or situation leads to this wrong result". No case, no finding. No vague worries, no style taste.
+- Mark a finding "judgement" when it depends on how the code is used; only "hard" findings may say "will".
+- Never ask a question the code can answer. Ask only decisions. Word each question so "yes" accepts your recommended answer.
+- Cite line numbers for everything. For something missing, cite where it should be.`;
+
+const REASON_PROMPT = (lang: string, code: string | null, lines: number, facts: Fact[], stmts: Stmt[], req: string[]) => `Decide whether this ${lang} code does what the customer asked. Think it through step by step first.
+
 1. THE CUSTOMER REQUIREMENT, split into numbered points:
 ${req.length ? req.map((r, i) => `R${i + 1}. ${r}`).join("\n") : "(none given: judge the code on its own)"}
-2. FACTS derived from the code by a rule-based reader. These are certain. Never contradict them.
+2. FACTS from a rule-based reader. These are certain. Never contradict them.
 ${factLines(facts)}
 3. A SUMMARY by another AI, already checked (✓ = verified against the code, ✗ = failed a check, don't trust it):
 ${stmts.length ? stmts.map((s) => `- ${s.check === "ok" ? "✓" : "✗"} ${s.lines ? `lines ${s.lines[0]}-${s.lines[1]}: ` : ""}${s.text}`).join("\n") : "- (no AI summary)"}
 4. ${code ? `THE CODE (${lines} lines, numbered):\n${code}` : `THE CODE is too long to include (${lines} lines); reason from the facts and the summary.`}
 
-Be short: people won't read long answers. Every "text" under 25 words. Plain English.
 Answer in JSON only:
-{"explanation":"your full reasoning in plain English, as long as it needs to be",
- "tldr":["at most 3 points a busy manager must know, each under 20 words"],
- "requirements":[{"r":1,"status":"met|partial|missing|conflict","text":"how the code does or doesn't do it","lines":[a,b],"names":["exact identifiers"]}],
+{"explanation":"your full reasoning, as long as it needs to be, same writing rules",
+ "tldr":["at most 3 points a busy manager must know"],
+ "requirements":[{"r":1,"requirement_quote":"the customer's exact words for this point","status":"met|partial|missing|conflict|implemented_wrong","text":"how the code does or doesn't do it","edge_case":"one 'what if' this point must survive, with the answer the code gives","lines":[a,b],"names":["exact identifiers"]}],
  "flow":[{"text":"one step of what the code really does, in order","lines":[a,b],"names":[]}],
- "extra":[{"text":"something the code does that the customer did NOT ask for","lines":[a,b],"names":[]}],
- "risks":[{"text":"what could go wrong in real use","severity":"high|medium|low","lines":[a,b],"names":[]}],
- "questions":["what to confirm with the customer or developer"]}
-Every requirement point R1..Rn must appear exactly once. "conflict" = the code does the opposite of the requirement. Cite lines for everything; for "missing", cite where it should have been.`;
+ "extra":[{"text":"something the code does that no requirement point mentions","lines":[a,b],"names":[]}],
+ "findings":[{"group":"must|should|nice","kind":"hard|judgement","title":"short name of the problem","context":"what this part of the code is for, 12 words or fewer","problem":"what goes wrong","trigger":"the concrete case: this input or situation","fix":"the smallest fix; prefer deleting code","if_we_skip":"what happens to the business","how_to_confirm":"one test a non-programmer can ask a developer to run","lines":[a,b],"names":[]}],
+ "lean":[{"text":"code that should not exist or can be smaller, and why","lines":[a,b],"names":[]}],
+ "questions":[{"id":"q1","question":"a yes/no decision; yes accepts your recommendation","recommended":"yes, because ...","depends_on":[]}]}
+Every requirement point R1..Rn appears exactly once. "conflict" = the code does the opposite. "implemented_wrong" = it looks done but behaves differently from what was asked.
+"must" = wrong result, security hole, data loss, or breaks at real load. "should" = risky with no test, real slowness, duplication. "nice" = small wins.`;
 
 export function reasonPrompt(code: string, stmts: Stmt[], requirement: string) {
   const R = readApex(code), lines = code.split("\n"), req = requirementPoints(requirement), withCode = code.length <= REASON_MAX_CHARS;
@@ -488,7 +516,7 @@ export function reasonPrompt(code: string, stmts: Stmt[], requirement: string) {
 }
 export async function reasonDeep(code: string, stmts: Stmt[], model: string | null, requirement: string) {
   const { prompt } = reasonPrompt(code, stmts, requirement);
-  const r = await ask(model, prompt, 10000, "high");
+  const r = await ask(model, prompt, 12000, "high", REASON_SYSTEM);
   return parseReason(code, requirement, r.text, { model: r.model, via: r.via, cost: r.cost });
 }
 /** Check a reasoning answer (from a model, or pasted from a chat app) against the code. */
@@ -499,15 +527,36 @@ export function parseReason(code: string, requirement: string, text: string, met
   const item = (x: any): Stmt => checkStmt({ text: String(x?.text ?? "").slice(0, 500), names: Array.isArray(x?.names) ? x.names.map(String).slice(0, 8) : [],
     lines: Array.isArray(x?.lines) && x.lines.length ? [Number(x.lines[0]) || 0, Number(x.lines[1] ?? x.lines[0]) || 0] : null, ...(x?.severity ? { severity: String(x.severity) } : {}) } as Stmt, R, lines);
   const list = (k: string) => (Array.isArray(j[k]) ? j[k] : []).slice(0, 25).map(item).filter((x: Stmt) => x.text);
+  const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const reqs = req.map((point, i) => { const x = (Array.isArray(j.requirements) ? j.requirements : []).find((y: any) => Number(y?.r) === i + 1);
-    const st = ["met", "partial", "missing", "conflict"].includes(x?.status) ? x.status : "unclear";
+    const st = ["met", "partial", "missing", "conflict", "implemented_wrong"].includes(x?.status) ? x.status : "unclear";
+    // the quote must really be the customer's words (code-review: "quote the spec line for each finding")
+    const quote = String(x?.requirement_quote ?? "").slice(0, 300), quote_ok = !!quote && norm(requirement).includes(norm(quote).slice(0, 120));
+    const extraFields = { quote: quote || null, quote_ok, edge_case: String(x?.edge_case ?? "").slice(0, 300) || null };
     const it: Stmt = x ? item(x) : { text: "The model didn't answer this point.", lines: null, names: [], check: "no_lines" };
     // a "missing" point may name things that should exist but don't: that's expected, not made up
     if (st === "missing" && it.check === "made_up") { it.why = `Confirmed: ${it.why?.replace(/^Not in the code: /, "") ?? "it"} is not in the code.`; it.check = "absent"; }
-    return { r: i + 1, point, status: st, ...it }; });
-  const flow = list("flow"), extra = list("extra"), risks = list("risks");
+    return { r: i + 1, point, status: st, ...it, ...extraFields }; });
+  const flow = list("flow"), extra = list("extra"), lean = list("lean");
+  // ponytail-review findings: each needs a concrete trigger (no case, no finding); "judgement" ones say "possible"
+  const s300 = (v: unknown) => String(v ?? "").slice(0, 300);
+  const findings = (Array.isArray(j.findings) ? j.findings : Array.isArray(j.risks) ? j.risks : []).slice(0, 20)
+    .filter((x: any) => s300(x?.trigger || x?.text).trim().length > 8)
+    .map((x: any) => { const kind = x?.kind === "hard" ? "hard" : "judgement", group = ["must", "should", "nice"].includes(x?.group) ? x.group : x?.severity === "high" ? "must" : x?.severity === "low" ? "nice" : "should";
+      const title = s300(x?.title || x?.text).slice(0, 120);
+      const st = item({ text: s300(x?.problem || x?.text), lines: x?.lines, names: x?.names });
+      return { ...st, group, kind, severity: group === "must" ? "high" : group === "should" ? "medium" : "low",
+        title: kind === "judgement" && !/^possible/i.test(title) ? `Possible: ${title.replace(/^./, (c) => c.toLowerCase())}` : title,
+        context: s300(x?.context).slice(0, 120) || null, trigger: s300(x?.trigger) || null, fix: s300(x?.fix) || null, if_we_skip: s300(x?.if_we_skip) || null, how_to_confirm: s300(x?.how_to_confirm) || null }; })
+    .sort((a: any, b: any) => ["must", "should", "nice"].indexOf(a.group) - ["must", "should", "nice"].indexOf(b.group));
+  const risks = findings;
+  // grilling: only decisions, "yes" accepts the recommendation; dependent ones wait for their parents
+  const questions = (Array.isArray(j.questions) ? j.questions : []).slice(0, 12).map((q: any, k: number) => typeof q === "string"
+    ? { id: `q${k + 1}`, question: q.slice(0, 300), recommended: null, depends_on: [] as string[] }
+    : { id: String(q?.id ?? `q${k + 1}`).slice(0, 10), question: s300(q?.question), recommended: s300(q?.recommended) || null, depends_on: Array.isArray(q?.depends_on) ? q.depends_on.map(String).slice(0, 5) : [] })
+    .filter((q: any) => q.question.length > 5);
   // proof match: share of the AI's claims that hold up against the code (names exist, cited lines show them)
-  const claims = [...reqs, ...flow, ...extra, ...risks], ok = claims.filter((c) => c.check === "ok" || c.check === "absent").length;
+  const claims = [...reqs, ...flow, ...extra, ...risks, ...lean], ok = claims.filter((c) => c.check === "ok" || c.check === "absent").length;
   const factsCovered = R.facts.filter((f) => !["methods", "class"].includes(f.kind));
   const allText = claims.map((c) => (c.text + " " + c.names.join(" ")).toLowerCase()).join("\n");
   const covered = factsCovered.filter((f) => f.names.some((n) => n && allText.includes(n.toLowerCase().split("/").pop()!.slice(0, 40))) || claims.some((c) => c.lines && c.lines[0] <= f.lines[1] && c.lines[1] >= f.lines[0])).length;
@@ -517,8 +566,7 @@ export function parseReason(code: string, requirement: string, text: string, met
   return { model: r.model, via: r.via, cost: r.cost, with_code: withCode, parsed: !!parseJson(r.text), lang: R.lang, match,
     tldr: (Array.isArray(j.tldr) ? j.tldr : []).slice(0, 3).map((t: any) => String(t).slice(0, 200)),
     explanation: String(j.explanation ?? "").slice(0, 12_000),
-    requirements: reqs, flow, extra, risks,
-    questions: (Array.isArray(j.questions) ? j.questions : []).slice(0, 10).map((q: any) => String(q).slice(0, 300)),
+    requirements: reqs, flow, extra, risks, lean, questions,
     verdict: ["ready", "fix_first", "not_ready"].includes(j.verdict) ? j.verdict : "fix_first", why: String(j.why ?? "").slice(0, 400) };
 }
 
@@ -667,6 +715,34 @@ export function registerCirro(r: Reg) {
     if (raw.length > MAX) return c.json({ error: "That's over 400,000 characters. Split it into files." }, 400);
     // requirement writing always uses the dedicated model (or the person's own Gemini key)
     return guessRequirement(redact(raw).code, chatTarget("").via === "gemini" ? null : GUESS_MODEL);
+  });
+  // the code's logic as an interactive Archify diagram (decisions, yes / no paths, what it sets, saves and sends)
+  r.post("/api/cirro/flow", async (c, b) => {
+    const raw = String(b?.code ?? ""); if (!raw.trim()) return c.json({ error: "Paste some code first." }, 400);
+    if (raw.length > MAX) return c.json({ error: "That's over 400,000 characters. Split it into files." }, 400);
+    const code = redact(raw).code, R = readApex(code), evs = logicEvents(code, R.lang_id, R.facts as any);
+    const d = toDiagram(evs, String(b?.title ?? "Logic map").slice(0, 70) || "Logic map");
+    const out = await renderLogicMap(d.doc, d.type);
+    if (!out.html) return c.json({ error: `The map couldn't be drawn: ${out.error}` }, 500);
+    return { html: out.html, type: d.type, steps: evs.length, checks: evs.filter((e) => e.kind === "check").length };
+  });
+  // dig mode: a code-backed overview, and one page per function to dig into (Archify drill-downs)
+  const DIGS = () => join(DATA, "cirro_digs");
+  r.post("/api/cirro/dig", async (c, b) => {
+    const raw = String(b?.code ?? ""); if (!raw.trim()) return c.json({ error: "Paste some code first." }, 400);
+    if (raw.length > MAX) return c.json({ error: "That's over 400,000 characters. Split it into files." }, 400);
+    sweepDigs(DIGS());
+    const code = redact(raw).code, R = readApex(code) as any, id = randomBytes(8).toString("hex");
+    try { const out = await buildDig(code, R, join(DIGS(), id), String(b?.title ?? "").slice(0, 60) || "The script");
+      if (!out.pages.includes("overview")) return c.json({ error: `Archify couldn't draw it: ${out.dropped.join("; ").slice(0, 200)}` }, 500);
+      return { id, ...out, url: `/api/cirro/dig/${id}/overview.html` }; }
+    catch (e: any) { return c.json({ error: String(e?.message ?? e).slice(0, 200) }, 500); }
+  });
+  getPrefix("/api/cirro/dig/", (c) => {
+    const m = /^\/api\/cirro\/dig\/([a-f0-9]{16})\/([a-z0-9-]{1,60}\.html)$/.exec(c.req.path);
+    const f = m ? join(DIGS(), m[1]!, m[2]!) : null;
+    if (!f || !fileExists(f)) return c.text("Not found", 404);
+    return new Response(readF(f), { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "frame-ancestors 'self'" } });
   });
   r.post("/api/cirro/explain", async (c, b) => {
     const raw = String(b?.code ?? ""); if (!raw.trim()) return c.json({ error: "Paste some code first." }, 400);

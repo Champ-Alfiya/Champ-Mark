@@ -4,7 +4,7 @@
   const J = (u, b) => fetch(u, b === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) })
     .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.error || `HTTP ${r.status}`), { data: d }); return d; });
   const E = (t, a, ...k) => el(t, a, ...k);
-  const ST = { met: ["ok", "Met", "✓"], partial: ["warn", "Partly", "◐"], missing: ["bad", "Missing", "✗"], conflict: ["bad", "Conflicts", "⚡"], unclear: ["warn", "Unclear", "?"] };
+  const ST = { met: ["ok", "Met", "✓"], partial: ["warn", "Partly", "◐"], missing: ["bad", "Missing", "✗"], conflict: ["bad", "Conflicts", "⚡"], implemented_wrong: ["bad", "Looks done, works differently", "≠"], unclear: ["warn", "Unclear", "?"] };
   const KIND = { read: "👁", write: "✎", delete: "🗑", callout: "↗", email: "✉", risk: "⚠", if: "⑂", loop: "↻", def: "▶", set: "＝", call: "⚙", output: "💬", note: "✎", setup: "📦", flow: "↪", input: "⌨", trigger: "⚡", class: "◆", async: "⏱", exec: "⚙", other: "·" };
   const IMPORTANT = new Set(["read", "write", "delete", "callout", "email", "risk", "trigger", "input", "exec", "async"]);
   const S = { code: "", req: "", logic: null, reason: null, step: 0, title: "" };
@@ -14,7 +14,10 @@
   // ---------- helpers
   const tally = (xs) => Object.entries(xs.reduce((m, x) => ((m[x] = (m[x] || 0) + 1), m), {})).map(([k, n]) => `${n} ${k}${n > 1 ? "s" : ""}`).join(", ");
   const sound = () => { try { window.hubSound?.reply?.(); } catch { /* optional */ } };
-  const waitBox = (msg) => E("div", { class: "cz-wait" }, E("div", { class: "cz-orb" }, E("i"), E("i"), E("i")), E("p", {}, msg));
+  const STAGES = { logic: ["Reading every line", "Finding the checks and actions", "Writing it in plain words"], reason: ["Reading the requirement", "Matching it to the code", "Checking every claim", "Scoring the proof"], map: ["Tracing the checks", "Drawing the paths"] };
+  const waitBox = (msg, stages) => { const t = E("span", { class: "cz-wstage" }, stages ? stages[0] : ""), box = E("div", { class: "cz-wait", role: "status" }, E("i", { class: "cz-spin", "aria-hidden": "true" }), E("p", {}, msg), stages ? t : null);
+    if (stages) { let k = 0; const iv = setInterval(() => { if (!box.isConnected) return clearInterval(iv); k = Math.min(k + 1, stages.length - 1); t.textContent = stages[k]; t.classList.remove("cz-tin"); void t.offsetWidth; t.classList.add("cz-tin"); }, 1800); }
+    return box; };
   function modal(title, ...body) {
     const close = () => { m.classList.add("out"); setTimeout(() => m.remove(), 200); };
     const m = E("div", { class: "cz-modal", onclick: (e) => { if (e.target === m) close(); } },
@@ -42,10 +45,16 @@
   }
   function ring(pct, bar, label) {
     const R = 44, C = 2 * Math.PI * R, tone = pct >= bar ? "ok" : pct >= 70 ? "warn" : "bad";
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 104 104"); svg.setAttribute("class", "cz-ring " + tone); svg.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 104 104"); svg.setAttribute("class", "cz-ring"); svg.setAttribute("aria-hidden", "true");
     svg.innerHTML = `<circle cx="52" cy="52" r="${R}" class="bg"/><circle cx="52" cy="52" r="${R}" class="fg" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="--to:${C * (1 - pct / 100)}"/><line x1="52" y1="2" x2="52" y2="14" class="bar" transform="rotate(${bar * 3.6} 52 52)"/>`;
-    return E("div", { class: "cz-ringw" }, svg, E("div", { class: "cz-ringt" }, E("b", {}, `${pct}%`), E("small", {}, label)));
+    const num = E("b", {}, "0%");
+    // count up with the stroke (700 ms, same ease), then settle the colour once
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now(), ease = (x) => 1 - Math.pow(1 - x, 4);
+    const tick = (t) => { const k = still ? 1 : Math.min(1, (t - t0) / 700); num.textContent = `${Math.round(pct * ease(k))}%`; if (k < 1) requestAnimationFrame(tick); else svg.classList.add(tone); };
+    requestAnimationFrame(tick);
+    return E("div", { class: "cz-ringw" }, svg, E("div", { class: "cz-ringt" }, num, E("small", {}, label)));
   }
+
 
   // ---------- the stepper
   const STEPS = [["⌨", "Give", "code + requirement"], ["🧩", "Logic", "every line explained"], ["🧠", "Reasoning", "short, with proof"], ["⚖", "Human vs AI", "who gets it right"], ["📄", "Report", "copy or download"]];
@@ -113,7 +122,7 @@
           const cust = splitPoints(before);
           modal("Customer asked vs what the code does", E("div", { class: "cz-vsreq" },
             E("div", {}, E("h4", {}, `📋 Customer asked (${cust.length})`), E("ul", {}, cust.map((x) => E("li", {}, x)))),
-            E("div", {}, E("h4", {}, `✨ The code does (${g.points.length})`), E("ul", {}, g.points.map((p) => E("li", {}, p.text, E("small", {}, p.lines ? ` · line ${p.lines[0]}${p.lines[1] !== p.lines[0] ? "–" + p.lines[1] : ""}` : "")))))),
+            E("div", {}, E("h4", {}, `✨ The code does (${g.points.length})`), E("ul", {}, g.points.map((p) => E("li", {}, p.text, E("small", {}, p.lines ? ` · line ${p.lines[0]}${p.lines[1] !== p.lines[0] ? "-" + p.lines[1] : ""}` : "")))))),
             E("p", { class: "cz-hint" }, "If these say the same thing, the code matches what was asked. Step 3 checks it point by point."),
             E("div", { class: "cz-bar end" },
               E("button", { class: "cz-mini", type: "button", onclick: (e) => e.target.closest(".cz-modal").querySelector(".cz-x").click() }, "Keep the customer's"),
@@ -144,17 +153,17 @@
     if (!reqBox.value.trim() && codeBox.value.trim()) { go1.disabled = true; go1.textContent = "Writing the requirement…"; await doGuess(true); }
     S.code = codeBox.value; S.req = reqBox.value; S.reason = null;
     go1.disabled = true; go1.textContent = "Reading every line…";
-    fill(logicPane, waitBox("Reading every line and writing it in plain English…")); go(1);
-    try { S.logic = await J("/api/cirro/explain", { code: S.code, model: modelSel.value }); drawLogic(); sound(); go(1); }
+    fill(logicPane, waitBox("Reading every line and writing it in plain English.", STAGES.logic)); go(1);
+    try { S.logic = await J("/api/cirro/explain", { code: S.code, model: modelSel.value }); drawLogic(); sound(); go(1); if (S.logic.coverage.explained >= S.logic.coverage.lines) lightPromise(0); }
     catch (e) { fill(logicPane, E("div", { class: "cz-err" }, "Couldn't read the code: ", e.message)); }
     go1.disabled = false; go1.textContent = "Build the logic →";
   }
   function drawLogic() {
     const L = S.logic, src = S.code.split("\n");
-    let mode = "all";
+    let mode = "map";
     const list = E("div", { class: "cz-logic" });
     const paint = () => fill(list, L.groups.filter((g) => mode === "all" || IMPORTANT.has(g.kind) || (g.check && g.check !== "ok")).map((g, i) =>
-      E("div", { class: `cz-lrow ${g.kind || ""} ${g.check && g.check !== "ok" ? "flag" : ""}`, style: `--d:${Math.min(i, 30) * 25}ms`, "data-from": g.lines[0], "data-to": g.lines[1] },
+      E("div", { class: `cz-lrow ${g.kind || ""} ${g.check && g.check !== "ok" ? "flag" : ""}`, style: `--d:${Math.min(i * 25, 400)}ms`, "data-from": g.lines[0], "data-to": g.lines[1] },
         E("div", { class: "cz-lcode" }, src.slice(g.lines[0] - 1, Math.min(g.lines[1], g.lines[0] + 3)).map((t, k) => E("div", {}, E("i", {}, String(g.lines[0] + k)), E("span", {}, t || " "))),
           g.lines[1] > g.lines[0] + 3 ? E("div", { class: "more" }, E("i", {}, "…"), E("span", {}, `to line ${g.lines[1]}`)) : null),
         E("div", { class: "cz-lsay" }, E("b", { class: "cz-kic", "aria-hidden": "true" }, KIND[g.kind] || (g.source === "ai" ? "✦" : "·")), E("span", {}, g.says),
@@ -175,32 +184,48 @@
       return E("i", { class: st, title: `Line ${n}: ${st === "risk" ? "risk" : st === "ai" ? "explained by the AI" : st === "rules" ? "explained by the rules" : "blank or bracket"}`, style: `--d:${Math.min(k, 200) * 4}ms`, onclick: () => st !== "empty" && jumpTo(n) });
     }));
     const riskPanel = risks ? E("div", { class: "cz-risks" }, E("b", {}, `⚠ ${risks} risk${risks > 1 ? "s" : ""} in this code`),
-      ...L.risks.map((f) => E("div", { class: "cz-risk" }, E("button", { class: "cz-ln", type: "button", onclick: () => jumpTo(f.lines[0]) }, f.lines[0] === f.lines[1] ? `line ${f.lines[0]}` : `lines ${f.lines[0]}–${f.lines[1]}`),
+      ...L.risks.map((f) => E("div", { class: "cz-risk" }, E("button", { class: "cz-ln", type: "button", onclick: () => jumpTo(f.lines[0]) }, f.lines[0] === f.lines[1] ? `line ${f.lines[0]}` : `lines ${f.lines[0]} to ${f.lines[1]}`),
         E("span", {}, f.text), f.refs?.length ? E("button", { class: "cz-mini cz-xs", type: "button", onclick: () => modal(f.text, refsBox(f.refs)) }, "🌍 proof") : null))) : null;
-    const tog = (m, label) => E("button", { class: "cz-tog" + (mode === m ? " on" : ""), type: "button", onclick: (e) => { mode = m; e.currentTarget.parentNode.querySelectorAll(".cz-tog").forEach((b) => b.classList.toggle("on", b === e.currentTarget)); paint(); } }, label);
+    // the logic map: drawn by Archify (github.com/tt-a1i/archify) from the code's checks and actions
+    const mapBox = E("div", { class: "cz-map", hidden: true });
+    // dig mode: Archify draws a code-backed overview; click a function to dig into its logic, Back returns
+    const showMap = async () => {
+      list.hidden = true; mapBox.hidden = false;
+      if (mapBox.dataset.code === S.code) return;
+      fill(mapBox, waitBox("Drawing the code-backed diagram.", STAGES.map));
+      try { const r = await J("/api/cirro/dig", { code: S.code, title: S.title || "The script" }); mapBox.dataset.code = S.code;
+        const f = E("iframe", { class: "cz-mapframe", title: "Code-backed diagram: overview, click a function to dig in", sandbox: "allow-scripts allow-downloads allow-popups allow-same-origin", src: r.url });
+        const home = E("button", { class: "cz-mini cz-xs", type: "button", onclick: () => { f.src = r.url; } }, "↺ Back to overview");
+        fill(mapBox, E("div", { class: "cz-digbar" },
+          E("span", { class: "cz-hint" }, E("b", {}, "Dig mode. "), `${r.functions} function${r.functions === 1 ? "" : "s"} and ${r.data} kind${r.data === 1 ? "" : "s"} of data. Click a function to dig into its checks and actions. Every box cites its lines, checked against the code by Archify${r.dropped.length ? ` (${r.dropped.length} citation${r.dropped.length > 1 ? "s" : ""} failed and ${r.dropped.length > 1 ? "were" : "was"} left out)` : ""}.`), home), f);
+      } catch (e) { fill(mapBox, E("div", { class: "cz-err" }, "Couldn't draw the diagram: ", e.message)); }
+    };
+    const tog = (m, label) => E("button", { class: "cz-tog" + (mode === m ? " on" : ""), type: "button", onclick: (e) => { e.currentTarget.parentNode.querySelectorAll(".cz-tog").forEach((b) => b.classList.toggle("on", b === e.currentTarget));
+      if (m === "map") { showMap(); return; } mapBox.hidden = true; list.hidden = false; mode = m; paint(); } }, label);
     fill(logicPane,
       E("div", { class: "cz-lhead" },
         E("div", { class: "cz-cov" }, ring(100, 100, "explained"), E("div", {}, E("b", {}, `Every line explained: ${c.explained} of ${c.lines}`),
           E("p", {}, L.model ? `${c.by_ai} by ${L.model.split("/").pop()}, the rest by fixed rules` : `By fixed rules${L.ai_error ? " (the AI didn't answer)" : ""}`),
           E("div", { class: "cz-pills" }, E("span", { class: "k" }, L.lang), risks ? E("span", { class: "bad" }, `⚠ ${risks} risk${risks > 1 ? "s" : ""}`) : E("span", { class: "ok" }, "no risks found"),
             L.hidden?.length ? E("span", { class: "lock" }, `🔒 hid ${tally(L.hidden)}`) : null))),
-        E("div", { class: "cz-togs" }, tog("all", "Every line"), tog("key", "Only what matters"))),
+        E("div", { class: "cz-togs" }, tog("map", "Diagram · dig in"), tog("all", "Every line"), tog("key", "Only what matters"))),
       E("div", { class: "cz-mapwrap" }, E("div", { class: "cz-maphead" }, E("b", {}, `Line check: all ${src.length} lines`),
           E("span", { class: "ai" }, `${counts.ai} AI`), E("span", { class: "rules" }, `${counts.rules} rules`), E("span", { class: "risk" }, `${counts.risk} risk`), E("span", { class: "empty" }, `${counts.empty} blank or bracket`)), map),
       riskPanel,
-      list,
+      list, mapBox,
       E("div", { class: "cz-bar end" }, S.req.trim() ? null : E("span", { class: "cz-hint" }, "Add the customer requirement in step 1 to check against it"),
         E("button", { class: "cz-go", type: "button", onclick: reason }, S.req.trim() ? "Reason against the requirement →" : "Reason about the code →")));
+    if (mode === "map") showMap();
   }
 
   // ---------- step 3: reasoning, broken down, every card with proof
   let reasonPane;
   async function reason() {
-    fill(reasonPane, waitBox("A high-reasoning model is thinking it through: the code, the requirement and every line's logic. This can take a minute.")); go(2);
+    fill(reasonPane, waitBox("A high-reasoning model is thinking it through. This can take a minute.", STAGES.reason)); go(2);
     try {
       const statements = (S.logic?.groups || []).filter((g) => g.source === "ai").map((g) => ({ text: g.says, lines: g.lines, check: g.check || "ok" }));
       S.reason = await J("/api/cirro/reason", { code: S.code, requirement: S.req, model: modelSel.value, statements });
-      drawReason(); sound(); go(2);
+      drawReason(); sound(); go(2); lightPromise(1); if (S.reason.match.pct >= S.reason.match.bar) lightPromise(2);
     } catch (e) {
       fill(reasonPane, E("div", { class: "cz-err" }, E("b", {}, "The reasoning model didn't answer. "), e.message,
         E("p", {}, "Pick another model in step 1 (free ones are at the top), or connect your own key."),
@@ -213,11 +238,43 @@
       onclick: (e) => { if (!e.target.closest("a")) c.classList.toggle("flip"); }, onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.classList.toggle("flip"); } } },
       E("div", { class: "cz-inner" },
         E("div", { class: "cz-front" }, E("div", { class: "cz-stat" }, E("b", {}, ic), label), E("h4", {}, q.point), E("p", {}, q.text),
+          q.quote && !q.quote_ok ? E("small", { class: "cz-qwarn", title: q.quote }, "⚠ the AI's quote isn't in the requirement") : null,
           E("span", { class: "cz-turn" + (ok ? "" : " bad") }, ok ? (q.check === "absent" ? "✓ confirmed missing · tap for proof" : "✓ proof found · tap to see") : "⚠ no proof · tap to see why")),
-        E("div", { class: "cz-back" }, E("div", { class: "cz-bk" }, E("b", {}, ok ? "Proof from the code" : "Couldn't prove this"), q.lines ? E("small", {}, q.lines[0] === q.lines[1] ? `line ${q.lines[0]}` : `lines ${q.lines[0]}–${q.lines[1]}`) : null),
+        E("div", { class: "cz-back" }, E("div", { class: "cz-bk" }, E("b", {}, ok ? "Proof from the code" : "Couldn't prove this"), q.lines ? E("small", {}, q.lines[0] === q.lines[1] ? `line ${q.lines[0]}` : `lines ${q.lines[0]} to ${q.lines[1]}`) : null),
+          q.edge_case ? E("p", { class: "cz-edge" }, E("b", {}, "What if: "), q.edge_case) : null,
           q.why && !ok ? E("p", { class: "cz-why" }, q.why) : q.check === "absent" ? E("p", { class: "cz-why ok" }, q.why) : null, proofLines(q.lines, q.names), refsBox(q.refs))));
     return c;
   }
+  // ponytail-review findings: must / should / nice, each with case, smallest fix and the cost of skipping it
+  const GROUP = { must: ["bad", "Must fix"], should: ["warn", "Should fix"], nice: ["ok", "Nice to have"] };
+  function findingsModal(items) {
+    const box = E("div", { class: "cz-flist" });
+    for (const g of ["must", "should", "nice"]) {
+      const xs = items.filter((x) => (x.group || "should") === g); if (!xs.length) continue;
+      box.append(E("h4", { class: "cz-fg " + GROUP[g][0] }, `${GROUP[g][1]} (${xs.length})`),
+        ...xs.map((x) => E("div", { class: "cz-find " + GROUP[g][0] },
+          E("div", { class: "cz-fhead" }, E("b", {}, x.title || x.text), x.kind === "hard" ? E("em", { class: "cz-hard" }, "certain") : E("em", {}, "depends on use")),
+          x.context ? E("small", { class: "cz-fctx" }, x.context) : null,
+          E("dl", {},
+            x.text ? [E("dt", {}, "Problem"), E("dd", {}, x.text)] : null,
+            x.trigger ? [E("dt", {}, "When it happens"), E("dd", {}, x.trigger)] : null,
+            x.fix ? [E("dt", {}, "Smallest fix"), E("dd", {}, x.fix)] : null,
+            x.if_we_skip ? [E("dt", {}, "If we skip it"), E("dd", {}, x.if_we_skip)] : null,
+            x.how_to_confirm ? [E("dt", {}, "How to check"), E("dd", {}, x.how_to_confirm)] : null),
+          proofLines(x.lines, x.names), refsBox(x.refs))));
+    }
+    modal("What could go wrong", E("p", { class: "cz-hint" }, "Each finding has a concrete case and the smallest fix. “Certain” means it will happen; the rest depend on how the code is used."), box);
+  }
+  // grilling: decisions only; "yes" accepts the recommendation; follow-ups wait for the questions they depend on
+  function questionsModal(qs) {
+    const now = qs.filter((q) => !q.depends_on?.length), later = qs.filter((q) => q.depends_on?.length);
+    const row = (q) => E("div", { class: "cz-q" }, E("b", {}, q.question), q.recommended ? E("small", {}, E("span", {}, "Recommended: "), q.recommended) : null);
+    modal("Decide before going ahead", E("p", { class: "cz-hint" }, "Only decisions the code can't answer. Saying yes accepts the recommendation."),
+      E("div", { class: "cz-qlist" }, now.map(row)),
+      later.length ? E("details", { class: "cz-qlater" }, E("summary", {}, `After these are answered (${later.length})`), E("div", { class: "cz-qlist" }, later.map(row))) : null);
+  }
+  const qText = (q) => (typeof q === "string" ? q : `${q.question}${q.recommended ? ` (recommended: ${q.recommended})` : ""}`);
+
   function drawReason() {
     const r = S.reason, m = r.match, pass = m.pct >= m.bar;
     const nReq = r.requirements.length, nMet = r.requirements.filter((q) => q.status === "met").length;
@@ -235,9 +292,10 @@
             failing.length ? E("button", { class: "cz-mini bad", type: "button", onclick: () => listModal(`Check these ${failing.length} yourself`, failing) }, `⚠ check ${failing.length}`) : E("span", { class: "cz-okline" }, "Everything has proof")))),
       E("div", { class: "cz-cards" }, cards),
       E("div", { class: "cz-bar" },
-        r.risks.length ? E("button", { class: "cz-mini bad", type: "button", onclick: () => listModal("What could go wrong", r.risks) }, `⚠ ${r.risks.length} risk${r.risks.length > 1 ? "s" : ""}`) : null,
+        r.risks.length ? E("button", { class: "cz-mini bad", type: "button", onclick: () => findingsModal(r.risks) }, `⚠ ${r.risks.length} finding${r.risks.length > 1 ? "s" : ""}${r.risks.some((x) => x.group === "must") ? ` · ${r.risks.filter((x) => x.group === "must").length} must fix` : ""}`) : null,
+        r.lean?.length ? E("button", { class: "cz-mini", type: "button", onclick: () => listModal("Could be deleted or made smaller", r.lean) }, `🧹 ${r.lean.length} to trim`) : null,
         r.extra.length ? E("button", { class: "cz-mini", type: "button", onclick: () => listModal("Does things nobody asked for", r.extra) }, `➕ ${r.extra.length} not asked for`) : null,
-        r.questions.length ? E("button", { class: "cz-mini", type: "button", onclick: () => modal("Ask before going ahead", E("ul", { class: "cz-qs" }, r.questions.map((q) => E("li", {}, q)))) }, `❓ ${r.questions.length} questions`) : null,
+        r.questions.length ? E("button", { class: "cz-mini", type: "button", onclick: () => questionsModal(r.questions) }, `❓ ${r.questions.filter((q) => !q.depends_on?.length).length} to decide`) : null,
         r.explanation ? E("button", { class: "cz-mini", type: "button", onclick: () => modal(`Full reasoning by ${r.model}`, E("div", { class: "cz-long" }, r.explanation.split(/\n+/).map((p) => E("p", {}, p)))) }, "📖 Full reasoning") : null,
         E("span", { class: "cz-grow" }),
         E("button", { class: "cz-mini", type: "button", onclick: () => go(4) }, "📄 Report"),
@@ -294,7 +352,7 @@
             : E("em", { class: p.proof ? "ok" : "bad" }, p.proof ? "AI has proof" : "AI has no proof")),
         p.proof ? E("div", { class: "cz-aiproof", hidden: true },
           p.ai_text ? E("p", {}, E("b", {}, "🤖 The AI says: "), p.ai_text) : null,
-          p.code?.length ? E("div", {}, E("small", { class: "cz-plab" }, p.lines ? `The code, ${p.lines[0] === p.lines[1] ? `line ${p.lines[0]}` : `lines ${p.lines[0]}–${p.lines[1]}`}` : "The code"), savedProof(p.code, p.names)) : null,
+          p.code?.length ? E("div", {}, E("small", { class: "cz-plab" }, p.lines ? `The code, ${p.lines[0] === p.lines[1] ? `line ${p.lines[0]}` : `lines ${p.lines[0]} to ${p.lines[1]}`}` : "The code"), savedProof(p.code, p.names)) : null,
           refsBox(p.refs)) : null,
         same ? E("small", { class: "cz-agree" }, "✓ You agree") : judgeBtns(row, i, p, () => { paint(); drawHva(); })); }));
     paint();
@@ -318,7 +376,7 @@
   let reportPane;
   const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const LBL = { met: "Met", partial: "Partly", missing: "Missing", conflict: "Conflicts", unclear: "Unclear" };
-  const lineTxt = (l) => (l ? (l[0] === l[1] ? `line ${l[0]}` : `lines ${l[0]}–${l[1]}`) : "no lines given");
+  const lineTxt = (l) => (l ? (l[0] === l[1] ? `line ${l[0]}` : `lines ${l[0]} to ${l[1]}`) : "no lines given");
   const codeAt = (l, max = 6) => { if (!l) return []; const src = S.code.split("\n"); const out = []; for (let n = l[0]; n <= Math.min(l[1], l[0] + max - 1, src.length); n++) out.push([n, src[n - 1] ?? ""]); return out; };
   const proofWord = (c) => (c === "ok" ? "proof found" : c === "absent" ? "confirmed missing" : c === "made_up" ? "names not in the code" : c === "wrong_lines" ? "lines don't match" : "no lines given");
   function reportData() {
@@ -340,12 +398,14 @@
           const c = codeAt(q.lines); if (c.length) out.push("   ```", ...c.map(([n, t]) => `   ${String(n).padStart(4)}| ${t}`), "   ```");
           (q.refs || []).forEach((x) => out.push(`   - Source: [${x.title}](${x.url}) (${x.source})`)); }); out.push(""); }
       if (r.extra.length) out.push("## Does things nobody asked for", "", ...r.extra.map((x) => `- ${x.text} (${lineTxt(x.lines)})`), "");
-      if (r.questions.length) out.push("## Ask before going ahead", "", ...r.questions.map((x) => `- ${x}`), "");
+      if (r.questions.length) out.push("## Ask before going ahead", "", ...r.questions.map((x) => `- ${qText(x)}`), "");
     }
     const risks = L?.risks || [];
     if (risks.length || r?.risks?.length) { out.push("## Risks", "");
       risks.forEach((f) => { out.push(`- **${lineTxt(f.lines)}**: ${f.text}`); (f.refs || []).forEach((x) => out.push(`  - Source: [${x.title}](${x.url}) (${x.source})`)); });
-      (r?.risks || []).forEach((x) => out.push(`- **${lineTxt(x.lines)}** (${x.severity || "risk"}, from the reasoning): ${x.text}`)); out.push(""); }
+      (r?.risks || []).forEach((x) => { out.push(`- **${x.title || x.text}** (${({ must: "must fix", should: "should fix", nice: "nice to have" })[x.group] || x.severity || "risk"}, ${lineTxt(x.lines)})`);
+        for (const [k, l] of [["text", "Problem"], ["trigger", "When it happens"], ["fix", "Smallest fix"], ["if_we_skip", "If we skip it"], ["how_to_confirm", "How to check"]]) if (x[k] && !(k === "text" && x[k] === x.title)) out.push(`  - ${l}: ${x[k]}`); });
+      (r?.lean || []).forEach((x) => out.push(`- **Could be trimmed** (${lineTxt(x.lines)}): ${x.text}`)); out.push(""); }
     if (d.hva) { const a = d.hva.points.filter((p) => p.human === p.ai).length; out.push("## Human vs AI", "", `You and the AI agreed on ${a} of ${d.hva.points.length}.`, "", "| Point | Human | AI | Who was right |", "|---|---|---|---|",
       ...d.hva.points.map((p) => `| ${p.point.replace(/\|/g, "/")} | ${LBL[p.human] || "-"} | ${LBL[p.ai] || "-"} | ${p.human === p.ai ? "agree" : p.right || "not settled"} |`), ""); }
     if (L) { out.push("## Appendix: every line in plain English", ""); L.groups.forEach((g) => out.push(`- ${lineTxt(g.lines)}: ${g.says}${g.source === "ai" ? "" : " (rules)"}`)); out.push(""); }
@@ -376,9 +436,9 @@ ${L ? `<div class="k"><small>Every line explained</small><b>${L.coverage.explain
 <div class="k"><small>Risks</small><b class="${riskTotal ? "bad" : "ok"}">${riskTotal}</b><small>${risks.length} found in the code + ${aiRisks.length} from the AI reasoning</small></div></div>
 ${r?.tldr?.length ? `<h2>In short</h2><ul>${r.tldr.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
 ${r && n ? `<h2>The requirement, point by point</h2>${r.requirements.map((q) => `<div class="pt ${tone(q.status)}"><span class="st ${tone(q.status)}">${esc(LBL[q.status] || q.status)}</span><b>${esc(q.point)}</b><div>${esc(q.text)}</div><div class="small">Proof: ${esc(proofWord(q.check))}, ${esc(lineTxt(q.lines))}${q.why && q.check !== "ok" ? ` (${esc(q.why)})` : ""}</div>${code(q.lines, q.names)}${refs(q.refs)}</div>`).join("")}` : ""}
-${risks.length || r?.risks?.length ? `<h2 class="risk">Risks</h2>${risks.map((f) => `<div class="pt bad"><b class="risk">${esc(lineTxt(f.lines))}:</b> <span class="risk">${esc(f.text)}</span>${code(f.lines, f.names)}${refs(f.refs)}</div>`).join("")}${(r?.risks || []).map((x) => `<div class="pt bad"><b class="risk">${esc(lineTxt(x.lines))} (${esc(x.severity || "risk")}):</b> <span class="risk">${esc(x.text)}</span>${code(x.lines, x.names)}${refs(x.refs)}</div>`).join("")}` : ""}
+${risks.length || r?.risks?.length ? `<h2 class="risk">Risks</h2>${risks.map((f) => `<div class="pt bad"><b class="risk">${esc(lineTxt(f.lines))}:</b> <span class="risk">${esc(f.text)}</span>${code(f.lines, f.names)}${refs(f.refs)}</div>`).join("")}${(r?.risks || []).map((x) => `<div class="pt ${x.group === "must" ? "bad" : x.group === "nice" ? "ok" : "warn"}"><b class="risk">${esc(x.title || x.text)}</b> <span class="small">(${esc(({ must: "must fix", should: "should fix", nice: "nice to have" })[x.group] || "risk")}, ${esc(lineTxt(x.lines))})</span>${[["text", "Problem"], ["trigger", "When it happens"], ["fix", "Smallest fix"], ["if_we_skip", "If we skip it"], ["how_to_confirm", "How to check"]].filter(([k]) => x[k] && !(k === "text" && x[k] === x.title)).map(([k, l]) => `<div><b>${l}:</b> ${esc(x[k])}</div>`).join("")}${code(x.lines, x.names)}${refs(x.refs)}</div>`).join("")}${(r?.lean || []).map((x) => `<div class="pt ok"><b>Could be trimmed:</b> ${esc(x.text)} <span class="small">(${esc(lineTxt(x.lines))})</span></div>`).join("")}` : ""}
 ${r?.extra?.length ? `<h2>Does things nobody asked for</h2><ul>${r.extra.map((x) => `<li>${esc(x.text)} <span class="small">(${esc(lineTxt(x.lines))})</span></li>`).join("")}</ul>` : ""}
-${r?.questions?.length ? `<h2>Ask before going ahead</h2><ul>${r.questions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+${r?.questions?.length ? `<h2>Ask before going ahead</h2><ul>${r.questions.map((x) => `<li>${esc(qText(x))}</li>`).join("")}</ul>` : ""}
 ${d.hva ? `<h2>Human vs AI</h2><p>Agreed on ${d.hva.points.filter((p) => p.human === p.ai).length} of ${d.hva.points.length}.</p><table><tr><th>Point</th><th>Human</th><th>AI</th><th>Who was right</th></tr>${d.hva.points.map((p) => `<tr><td>${esc(p.point)}</td><td>${esc(LBL[p.human] || "-")}</td><td>${esc(LBL[p.ai] || "-")}</td><td>${p.human === p.ai ? "agree" : esc(p.right || "not settled")}</td></tr>`).join("")}</table>` : ""}
 ${r?.explanation ? `<h2>Full reasoning</h2>${r.explanation.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join("")}` : ""}
 ${L ? `<h2>Appendix: every line in plain English</h2><table><tr><th>Lines</th><th>What it does</th></tr>${L.groups.map((g) => `<tr><td class="small">${esc(lineTxt(g.lines))}</td><td>${esc(g.says)}${g.source === "ai" ? "" : ' <span class="small">(rules)</span>'}</td></tr>`).join("")}</table>` : ""}
@@ -464,6 +524,17 @@ ${L ? `<h2>Appendix: every line in plain English</h2><table><tr><th>Lines</th><t
       out);
   }
 
+  function typedLead() {
+    const a = "Understand any code in minutes, ", b = "and prove it.", p = E("p", { class: "cz-lead", "aria-label": a + b }), s1 = E("span", { "aria-hidden": "true" }), s2 = E("em", { "aria-hidden": "true" }), caret = E("i", { class: "cz-caret", "aria-hidden": "true" });
+    p.append(s1, s2, caret);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { s1.textContent = a; s2.textContent = b; caret.remove(); return p; }
+    let k = 0; const all = a + b;
+    const step = () => { k++; s1.textContent = all.slice(0, Math.min(k, a.length)); s2.textContent = k > a.length ? all.slice(a.length, k) : ""; if (k < all.length) setTimeout(step, 28); else setTimeout(() => caret.classList.add("done"), 1600); };
+    setTimeout(step, 250); return p;
+  }
+  /** The three promises light up when a result proves them. */
+  const lightPromise = (k) => root?.querySelectorAll(".cz-promises span")[k]?.classList.add("lit");
+
   // ---------- build
   async function build() {
     root = document.getElementById("cirro-body"); if (!root || root.dataset.built) return; root.dataset.built = "1";
@@ -480,7 +551,7 @@ ${L ? `<h2>Appendix: every line in plain English</h2><table><tr><th>Lines</th><t
       E("div", { class: "cz-hero" },
         E("div", { class: "cz-htop" }, E("h2", {}, "Cirrologix"), E("span", { class: "cz-tag" }, "code reasoning"), E("span", { class: "cz-grow" }),
           E("button", { class: "cz-spotbtn", type: "button", onclick: (e) => spotMode(!e.currentTarget.classList.contains("on")) }, E("span", { class: "a" }, "🔍 Check a proof"), E("span", { class: "b" }, "← Back to checking code"))),
-        E("p", { class: "cz-lead" }, "Understand any code in minutes, ", E("em", {}, "and prove it.")),
+        typedLead(),
         E("div", { class: "cz-promises" }, ...[["🧩", "Every line explained"], ["🔍", "Every claim checked"], ["✅", "Every answer backed by the code"]].map(([i, t], k) => E("span", { style: `--d:${0.25 + k * 0.35}s` }, E("i", {}, i), t)))),
       (stepsWrap = E("div", {}, E("div", { class: "cz-steps", style: "--p:0%" }, E("div", { class: "cz-track" }, E("i")), ...chips), E("div", { class: "cz-stage" }, ...panes))),
       spotPane);

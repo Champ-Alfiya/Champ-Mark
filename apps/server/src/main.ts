@@ -27,7 +27,8 @@ app.use("*", async (c, next) => {
   c.res.headers.set("Cache-Control", "no-store");
   c.res.headers.set("X-Content-Type-Options", "nosniff");
   c.res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  if (!c.req.path.startsWith("/fe/")) c.res.headers.set("X-Frame-Options", "DENY");   // generated pages are opened in a new tab, never framed
+  if (c.req.path.startsWith("/api/cirro/dig/")) c.res.headers.set("X-Frame-Options", "SAMEORIGIN");   // Cirrologix dig-mode diagrams open inside the page
+  else if (!c.req.path.startsWith("/fe/")) c.res.headers.set("X-Frame-Options", "DENY");   // generated pages are opened in a new tab, never framed
 });
 // sign-in gate: every /api, /vision-img and /fe request needs a signed-in person or an API key
 app.use("*", authGate);

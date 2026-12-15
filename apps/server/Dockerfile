@@ -21,7 +21,7 @@ RUN npm ci -w @hub/server -w @hub/bench --no-audit --no-fund && npm cache clean 
 FROM node:22-bookworm-slim
 # python3: a few results readers still use it; procps: pgrep, to see whether a benchmark is running; tini: clean signals
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 procps tini ca-certificates \
+ && apt-get install -y --no-install-recommends python3 procps tini ca-certificates git \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --uid 10001 hub \
  && mkdir -p /data/hub/data /data/hub/cache /data/bench \
